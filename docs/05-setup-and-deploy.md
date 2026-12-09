@@ -168,7 +168,7 @@ Check these, because they break quietly:
 - `NEXT_PUBLIC_SITE_URL` matches the real domain **and** the Supabase URL config
 - `BREVO_SENDER_EMAIL` is verified in Brevo → Senders & IPs
 - Both storage buckets exist
-- The CSP in `middleware.ts` allows every host you actually call. Today it permits
+- The CSP in `proxy.ts` allows every host you actually call. Today it permits
   `*.supabase.co` and `api.brevo.com` only
 
 ---

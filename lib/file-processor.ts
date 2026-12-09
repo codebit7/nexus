@@ -2,7 +2,7 @@
 //
 // Ported from notes2board's src/utils/fileProcessor.ts with one important
 // change: the PDF worker is served from our own /public folder instead of a
-// CDN. nexus-app sets `script-src 'self'` in its CSP (middleware.ts), so the
+// CDN. nexus-app sets `script-src 'self'` in its CSP (proxy.ts), so the
 // cdnjs URL notes2board uses would be blocked here and PDF parsing would fail
 // with a confusing worker error.
 

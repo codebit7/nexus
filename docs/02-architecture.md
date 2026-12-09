@@ -23,7 +23,7 @@ Nexus solves all three with one column (`org_id`) plus two extra layers
 Browser
   │
   ▼
-middleware.ts ─────────────────────────────────────────────────────┐
+proxy.ts ───────────────────────────────────────────────────────────┐
   │  classifyRoute(pathname) → 'portal' | 'dashboard' | 'workspace' │
   │                                                                │
   ├─ 'portal'    → require portal_client_id + portal_csrf_token    │
@@ -44,7 +44,7 @@ server action  →  lib/db/*.ts  →  supabaseAdmin (service role)
                                     + explicit .eq('org_id', orgId)
 ```
 
-### Route classification — `middleware.ts:26`
+### Route classification — `proxy.ts:26`
 
 ```ts
 if (pathname.startsWith('/portal'))    return 'portal';
@@ -279,7 +279,7 @@ Consequences handled in [`lib/db/task-statuses.ts`](../lib/db/task-statuses.ts):
 
 | Measure | Where |
 |---|---|
-| Security headers + CSP | `middleware.ts:5` — `X-Frame-Options: DENY`, `nosniff`, HSTS, `frame-ancestors 'none'`, CSP allowing only self + `*.supabase.co` + `api.brevo.com` |
+| Security headers + CSP | `proxy.ts:5` — `X-Frame-Options: DENY`, `nosniff`, HSTS, `frame-ancestors 'none'`, CSP allowing only self + `*.supabase.co` + `api.brevo.com` |
 | Rate limiting | `lib/rate-limit.ts` — sliding window per `prefix:key`. login 5/15min, signup 10/15min, portal-login 5/15min, PDF 10/5min, email 10/5min |
 | CSRF on portal | `lib/csrf.ts` — constant-time compare |
 | Portal passwords | bcrypt hashed in `clients.portal_password` |

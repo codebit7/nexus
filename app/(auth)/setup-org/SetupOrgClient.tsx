@@ -1,8 +1,8 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { setupOrgAction, type SetupOrgState } from './actions';
-import { useState } from 'react';
+import { useActionState, useState } from 'react';
 import { Sparkles, ArrowRight, Building2, Globe } from 'lucide-react';
 
 function SubmitButton() {
@@ -59,7 +59,7 @@ const INPUT_CLASS = `
 const LABEL_CLASS = "block text-[11px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.06em] mb-1.5";
 
 export default function SetupOrgClient() {
-  const [state, action] = useFormState<SetupOrgState, FormData>(setupOrgAction, initialState);
+  const [state, action] = useActionState<SetupOrgState, FormData>(setupOrgAction, initialState);
   const [slug, setSlug] = useState('');
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
