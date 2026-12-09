@@ -19,7 +19,7 @@ export async function setupOrgAction(
   formData: FormData
 ): Promise<SetupOrgState> {
   // Rate limiting
-  const headersList = headers();
+  const headersList = await headers();
   const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const { success, resetMs } = checkRateLimit('setup-org:' + ip);
   if (!success) {
@@ -42,7 +42,7 @@ export async function setupOrgAction(
   }
 
   // Get current user
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not authenticated.' };
 

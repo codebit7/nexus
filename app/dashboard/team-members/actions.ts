@@ -18,7 +18,7 @@ import { isValidEmail, INVALID_EMAIL_MESSAGE } from '@/lib/validation';
 
 // ── Guard helper ─────────────────────────────────────────────────────────────
 async function requireAdmin(): Promise<{ id: string; email: string; name: string }> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) throw new Error('Not authenticated');
   const isAdmin = await getIsAdminByEmail(user.email);

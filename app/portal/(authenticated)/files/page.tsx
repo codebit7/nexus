@@ -41,7 +41,7 @@ function formatDate(dateStr: string | null): string {
 }
 
 export default async function PortalFilesPage() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const clientId = cookieStore.get("portal_client_id")?.value;
   if (!clientId) redirect("/portal/login");
 

@@ -13,7 +13,7 @@ import { isValidEmail } from '@/lib/validation';
 
 export async function POST(req: NextRequest) {
   // Authenticate: only logged-in team members can trigger emails
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

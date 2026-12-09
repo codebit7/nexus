@@ -130,7 +130,7 @@ export type TaskSidebarItem = Pick<Task, 'id' | 'title' | 'status' | 'priority' 
 
 /** Fetch all tasks for a given assignee — lightweight for sidebar. */
 export async function getTasksByAssignee(assigneeId: string): Promise<TaskSidebarItem[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('tasks')
     .select('id, title, status, priority, due_date')
@@ -218,7 +218,7 @@ export async function deleteTask(id: string): Promise<void> {
 // ── Comments ──────────────────────────────────────────────────────────────────
 
 export async function getCommentsByTaskId(taskId: string): Promise<CommentWithAuthor[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('comments')
     .select('*')
@@ -247,7 +247,7 @@ export async function createComment(
 // ── Files ─────────────────────────────────────────────────────────────────────
 
 export async function getFilesByTaskId(taskId: string): Promise<ProjectFile[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('files')
     .select('*')
@@ -276,7 +276,7 @@ async function getMemberProjectIds(memberId: string): Promise<string[]> {
 export async function getTasksWithAssigneesByMember(memberId: string): Promise<TaskWithAssignee[]> {
   const ids = await getMemberProjectIds(memberId);
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('tasks')
     .select('*, assignee:team_members!tasks_assignee_id_fkey(id, name, avatar_url, role), comments(count)')
@@ -296,7 +296,7 @@ export async function getRecentTasksWithAssigneesByMember(
 ): Promise<TaskWithAssignee[]> {
   const ids = await getMemberProjectIds(memberId);
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('tasks')
     .select('*, assignee:team_members!tasks_assignee_id_fkey(id, name, avatar_url, role)')
@@ -319,7 +319,7 @@ export async function getTaskStatsByMember(memberId: string): Promise<{
 }> {
   const ids = await getMemberProjectIds(memberId);
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('tasks')
     .select('id, status, due_date')
@@ -355,7 +355,7 @@ export async function getTaskCountsByProjectFiltered(
 ): Promise<Record<string, { total: number; done: number }>> {
   if (projectIds.length === 0) return {};
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('tasks')
     .select('project_id, status')

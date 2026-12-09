@@ -195,7 +195,7 @@ async function extractTasks(notes: string, apiKey: string): Promise<unknown[]> {
 
 export async function POST(req: NextRequest) {
   // ── Who is asking ─────────────────────────────────────────────────────────
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) return json({ error: 'Not signed in' }, 401);
 

@@ -27,7 +27,7 @@ export async function createCommentAction(
   taskId: string,
   content: string
 ): Promise<CommentWithAuthor> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) throw new Error('Not authenticated');
@@ -62,7 +62,7 @@ export async function createCommentAction(
  * passed directly to Server Actions — they must be wrapped in FormData).
  */
 export async function uploadFileAction(formData: FormData): Promise<ProjectFile> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 

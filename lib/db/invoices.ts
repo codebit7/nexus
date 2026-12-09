@@ -51,7 +51,7 @@ export async function getInvoicesByMemberPaginated(memberId: string, page: numbe
   const from = page * pageSize;
   const to = from + pageSize - 1;
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error, count } = await supabase
     .from('invoices')
     .select('*', { count: 'exact' })
@@ -150,7 +150,7 @@ export async function updateInvoice(id: string, updates: InvoiceUpdate, orgId?: 
 
 /** Resolves client IDs reachable by a member via their assigned projects. */
 async function getMemberClientIds(memberId: string): Promise<string[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data: memberRows } = await (supabaseAdmin as any)
     .from('project_members')
@@ -175,7 +175,7 @@ export async function getInvoicesByMember(memberId: string): Promise<Invoice[]> 
   const clientIds = await getMemberClientIds(memberId);
   if (clientIds.length === 0) return [];
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('invoices')
     .select('*')
@@ -191,7 +191,7 @@ export async function getInvoicesForListByMember(memberId: string): Promise<Invo
   const clientIds = await getMemberClientIds(memberId);
   if (clientIds.length === 0) return [];
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('invoices')
     .select('id, invoice_number, client_id, amount, status, due_date')

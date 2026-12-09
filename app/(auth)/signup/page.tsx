@@ -7,7 +7,7 @@ import SignupClient from './SignupClient';
 export const metadata: Metadata = { title: 'Sign Up' };
 
 export default async function SignupPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   if (user) {

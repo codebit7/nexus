@@ -79,7 +79,7 @@ export async function getProjectsByMemberPaginated(memberId: string, page: numbe
   const from = page * pageSize;
   const to = from + pageSize - 1;
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error, count } = await supabase
     .from('projects')
     .select('*', { count: 'exact' })
@@ -168,7 +168,7 @@ export async function getProjectsByMember(memberId: string): Promise<Project[]> 
   const ids = await getMemberProjectIds(memberId);
   if (ids.length === 0) return [];
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('projects')
     .select('*')
@@ -184,7 +184,7 @@ export async function getProjectsForListByMember(memberId: string): Promise<Proj
   const ids = await getMemberProjectIds(memberId);
   if (ids.length === 0) return [];
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('projects')
     .select('id, name, client_id, status, total_value, deadline')

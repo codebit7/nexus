@@ -28,14 +28,14 @@ export async function signInAction(
   }
 
   // ── Rate limiting ────────────────────────────────────────────────────────────
-  const headersList = headers();
+  const headersList = await headers();
   const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const { success, resetMs } = checkRateLimit('login:' + ip);
   if (!success) {
     return { error: `Too many attempts. Please try again in ${formatResetTime(resetMs)}.` };
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   // ── Run both auth methods in parallel ──────────────────────────────────────
   // Client lookup uses supabaseAdmin to bypass RLS (anon role blocks clients reads)
@@ -97,7 +97,7 @@ export async function signInAction(
   if (!clientResult.error && clientResult.data?.portal_password) {
     const match = await bcrypt.compare(password, clientResult.data.portal_password);
     if (match) {
-      const cookieStore = cookies();
+      const cookieStore = await cookies();
       cookieStore.set('portal_client_id', clientResult.data.id, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -107,7 +107,7 @@ export async function signInAction(
       });
       // Set CSRF token for portal session
       const csrfToken = generateCsrfToken();
-      setCsrfCookie(csrfToken);
+      await setCsrfCookie(csrfToken);
       redirect('/portal/tasks');
     }
   }
@@ -117,12 +117,12 @@ export async function signInAction(
 }
 
 export async function signOutAction(): Promise<void> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   cookieStore.delete('portal_client_id');
-  deleteCsrfCookie();
+  await deleteCsrfCookie();
 
   redirect('/login');
 }

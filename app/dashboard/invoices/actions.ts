@@ -42,7 +42,7 @@ export async function updateInvoiceAction(
 }
 
 export async function fetchInvoicesPageAction(page: number, pageSize: number) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   const member = user?.email ? await getTeamMemberByEmail(user.email) : null;
   const isAdmin = member?.user_role === 'admin';
