@@ -173,16 +173,12 @@ project and assignee belong to the caller's org before inserting. The new bulk
 action must do the same checks **once** for the batch, not per task, then insert
 all rows in a single statement.
 
-### 4.5 Which AI provider
+### 4.5 AI provider
 
-Currently OpenAI `gpt-4o`. Two options:
-
-- **OpenAI** — same prompt, same output, no changes. Needs credit on the account;
-  it ran out during testing (`429 insufficient_quota`).
-- **Anthropic** — `@anthropic-ai/sdk` is **already in `package.json` and unused**.
-  Same prompt works with small changes.
-
-**Needs a decision.** Either is fine technically.
+The implemented Meeting Notes route uses Google's Gemini Developer API with
+`gemini-4-hydrogen`. The API key is `GEMINI_API_KEY` and must remain server-side.
+The free tier has usage limits, and Google may use free-tier prompts to improve
+its products. Check Google's current terms before sending sensitive transcripts.
 
 ### 4.6 Permissions
 
@@ -213,7 +209,7 @@ tuned and works. Add:
 - auth check (`getCallerOrgId()` — throws if not signed in)
 - rate limit, new `parse-notes` bucket in `lib/rate-limit.ts` (AI calls cost money)
 - input cap: reject transcripts over ~40,000 characters with a clear message,
-  rather than sending a huge bill to OpenAI
+  rather than sending an unexpectedly large AI request
 - validate the AI's JSON before returning it — it is model output, not trusted input
 
 **Done when:** posting a transcript returns a task list. Nothing is saved.
@@ -253,7 +249,7 @@ A success view linking to the project board.
 
 ## 6. Environment
 
-One new variable in Vercel: `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`).
+Set `GEMINI_API_KEY` in Vercel and local `.env.local`.
 
 Server-side only — **never** prefixed `NEXT_PUBLIC_`. It is read inside the route
 handler, which never reaches the browser.
@@ -269,7 +265,7 @@ handler, which never reaches the browser.
 | AI invents an assignee who does not exist | Only match against real members; blank otherwise |
 | PDF is scanned images, no text layer | Detect empty extraction, tell the user to paste the text instead |
 | User refreshes mid-review | `sessionStorage` restore (§4.1) |
-| OpenAI has no credit | Same failure notes2board hit. Decide provider first (§4.5) |
+| Gemini free-tier limit is reached | Wait for quota reset or review current Gemini API limits (§4.5) |
 | Someone uploads a 10MB PDF of unrelated content | Cost cap plus rate limit |
 
 ---
@@ -289,9 +285,9 @@ handler, which never reaches the browser.
 
 Answered 2026-08-05:
 
-1. **AI provider: OpenAI.** Keep `gpt-4o` and the existing prompt. The account
-   needs credit — it returned `429 insufficient_quota` during testing, and that
-   will block this feature exactly as it blocked notes2board.
+1. **AI provider: Gemini.** The app uses `gemini-4-hydrogen` with the existing
+   task extraction prompt. Free-tier usage is limited and subject to Google's
+   current terms.
 2. **Who can use it: everyone.** Members see only the projects they are assigned
    to; admins see every project in the workspace. Same rule as the tasks page.
 3. **Store the transcript: yes.** See §4.1 — it is also what makes a page refresh
