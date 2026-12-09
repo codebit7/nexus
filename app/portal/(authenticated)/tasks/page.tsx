@@ -102,7 +102,7 @@ function PortalTaskCard({ task }: { task: PortalTask }) {
 }
 
 export default async function PortalTasksPage() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const clientId = cookieStore.get("portal_client_id")?.value;
   if (!clientId) redirect("/portal/login");
 

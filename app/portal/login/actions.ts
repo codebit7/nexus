@@ -16,7 +16,7 @@ export async function portalSignInAction(
   formData: FormData
 ): Promise<PortalLoginState> {
   // Rate limit by IP
-  const headersList = headers();
+  const headersList = await headers();
   const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const { success, resetMs } = checkRateLimit('portal-login:' + ip);
   if (!success) {
@@ -30,7 +30,7 @@ export async function portalSignInAction(
     return { error: 'Email and portal password are required.' };
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('clients')
     .select('id, name, portal_password')
@@ -46,7 +46,7 @@ export async function portalSignInAction(
     return { error: 'Invalid credentials. Contact your project manager if you need access.' };
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   cookieStore.set('portal_client_id', data.id, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -56,7 +56,7 @@ export async function portalSignInAction(
   });
   // Set CSRF token for portal session
   const csrfToken = generateCsrfToken();
-  setCsrfCookie(csrfToken);
+  await setCsrfCookie(csrfToken);
 
   redirect('/portal/tasks');
 }
