@@ -20,7 +20,7 @@ export async function forgotPasswordAction(
   }
 
   // Rate limiting
-  const headersList = headers();
+  const headersList = await headers();
   const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const { success, resetMs } = checkRateLimit('forgot-pw:' + ip);
   if (!success) {

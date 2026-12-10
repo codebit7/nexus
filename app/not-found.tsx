@@ -34,7 +34,7 @@ export default function NotFound() {
         <div className="mt-8 flex flex-col sm:flex-row items-center gap-3">
           <Link
             href="/dashboard"
-            /* middleware will redirect /dashboard → /{slug} for authenticated users */
+            /* proxy will redirect /dashboard → /{slug} for authenticated users */
             className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] px-5 py-2.5 text-[13px] font-medium text-white transition-[background-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] active:scale-[0.98]"
           >
             Go to Dashboard

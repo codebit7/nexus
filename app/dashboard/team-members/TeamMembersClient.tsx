@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState, useEffect, useCallback } from "react";
+import { useFormStatus } from "react-dom";
 import {
   Plus,
   Pencil,
@@ -279,7 +279,7 @@ function AddMemberModal({
   onClose: () => void;
   onSuccess: (state: AddMemberState) => void;
 }) {
-  const [state, formAction] = useFormState(addTeamMemberAction, ADD_INITIAL);
+  const [state, formAction] = useActionState(addTeamMemberAction, ADD_INITIAL);
   const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
 
   useEffect(() => {
@@ -381,7 +381,7 @@ function EditMemberModal({
   onClose: () => void;
   onSuccess: (state: EditMemberState) => void;
 }) {
-  const [state, formAction] = useFormState(editTeamMemberAction, EDIT_INITIAL);
+  const [state, formAction] = useActionState(editTeamMemberAction, EDIT_INITIAL);
 
   const currentProjectIds = member?.project_members
     .map((pm) => pm.projects?.id)
@@ -522,7 +522,7 @@ function DeleteMemberModal({
   onClose: () => void;
   onSuccess: (state: DeleteMemberState) => void;
 }) {
-  const [state, formAction] = useFormState(deleteTeamMemberAction, DELETE_INITIAL);
+  const [state, formAction] = useActionState(deleteTeamMemberAction, DELETE_INITIAL);
 
   useEffect(() => {
     if (state.success) onSuccess(state);

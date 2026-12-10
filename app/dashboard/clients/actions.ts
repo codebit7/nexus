@@ -33,7 +33,7 @@ function validateClientPayload(payload: { name?: string | null; email?: string |
 export async function createClientAction(payload: ClientInsert): Promise<Client> {
   validateClientPayload(payload);
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const org_id = await getCallerOrgId();
 
   // Free product-wide, not just among clients: the same address must not already
@@ -79,7 +79,7 @@ export async function updateClientAction(
     throw new Error('Client name is required.');
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const org_id = await getCallerOrgId();
 
   // Editing the address has to clear the same bar as creating one, or the
@@ -127,7 +127,7 @@ export async function updateClientAction(
 export async function resetPortalPasswordAction(
   clientId: string
 ): Promise<{ client: Client; plainPassword: string }> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   // Only admins can reset client passwords
   const { data: { user } } = await supabase.auth.getUser();
@@ -166,7 +166,7 @@ export async function resetPortalPasswordAction(
 export async function deleteClientAction(id: string): Promise<void> {
   if (!id) throw new Error('Client ID is required.');
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) throw new Error('Not authenticated');
   const isAdmin = await getIsAdminByEmail(user.email);
@@ -223,7 +223,7 @@ export async function deleteClientAction(id: string): Promise<void> {
 }
 
 export async function fetchClientsPageAction(page: number, pageSize: number) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   const member = user?.email ? await getTeamMemberByEmail(user.email) : null;
   const isAdmin = member?.user_role === 'admin';

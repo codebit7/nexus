@@ -1,10 +1,10 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { signInAction, type LoginState } from './actions';
 import { Eye, EyeOff, Mail, Lock, Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useState, useEffect, Suspense } from 'react';
+import { useActionState, useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -52,7 +52,7 @@ export default function LoginPage() {
 }
 
 function LoginContent() {
-  const [state, action] = useFormState<LoginState, FormData>(signInAction, initialState);
+  const [state, action] = useActionState<LoginState, FormData>(signInAction, initialState);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

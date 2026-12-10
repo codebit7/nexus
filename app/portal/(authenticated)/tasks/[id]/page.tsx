@@ -19,7 +19,7 @@ export default async function PortalTaskDetailPage({
   params,
 }: PortalTaskDetailPageProps) {
   const { id } = await params;
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const clientId = (await cookieStore).get("portal_client_id")?.value;
   if (!clientId) redirect("/portal/login");
 
@@ -33,7 +33,7 @@ export default async function PortalTaskDetailPage({
   if (!task) notFound();
 
   const { projectName, ...taskData } = task;
-  const csrfToken = getCsrfToken() ?? "";
+  const csrfToken = (await getCsrfToken()) ?? "";
 
   return (
     <PortalTaskDetailClient

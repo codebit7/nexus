@@ -1,10 +1,10 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { signupAction, type SignupState } from './actions';
 import { Eye, EyeOff, Sparkles, ArrowRight, ArrowLeft, Check, Globe, User, Mail, Lock, Building2 } from 'lucide-react';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useActionState, useState, useEffect } from 'react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 function SubmitButton({ label, pendingLabel, disabled }: { label: string; pendingLabel: string; disabled?: boolean }) {
@@ -108,7 +108,7 @@ function StepIndicator({ current }: { current: 1 | 2 }) {
 }
 
 export default function SignupClient() {
-  const [state, action] = useFormState<SignupState, FormData>(signupAction, initialState);
+  const [state, action] = useActionState<SignupState, FormData>(signupAction, initialState);
   const [step, setStep] = useState<1 | 2 | 'success'>(1);
 
   // Step 1 — Account fields (held in state so they survive Back from step 2)

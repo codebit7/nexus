@@ -69,8 +69,8 @@ function copyCookies(source: NextResponse, target: NextResponse) {
   });
 }
 
-/* ── Main middleware ───────────────────────────────────────────────────────── */
-export async function middleware(request: NextRequest) {
+/* ── Main proxy ───────────────────────────────────────────────────────────── */
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const routeType = classifyRoute(pathname);
 

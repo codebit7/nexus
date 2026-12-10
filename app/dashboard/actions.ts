@@ -37,7 +37,7 @@ export interface SearchResult {
  */
 export async function fetchSearchData(): Promise<SearchResult[]> {
   // Derive caller identity server-side — never trust client input.
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) return [];
   const member = await getTeamMemberByEmail(user.email);

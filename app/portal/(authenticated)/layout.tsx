@@ -8,7 +8,7 @@ export default async function PortalAuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const clientId = cookieStore.get("portal_client_id")?.value;
 
   if (!clientId) {

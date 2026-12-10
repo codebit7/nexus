@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
 import { forgotPasswordAction, type ForgotPasswordState } from './actions';
 import { Mail, Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -41,7 +42,7 @@ function SubmitButton() {
 const INITIAL: ForgotPasswordState = { error: null, success: false };
 
 export default function ForgotPasswordPage() {
-  const [state, formAction] = useFormState(forgotPasswordAction, INITIAL);
+  const [state, formAction] = useActionState(forgotPasswordAction, INITIAL);
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-page)] flex items-center justify-center p-4">

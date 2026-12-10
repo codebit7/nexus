@@ -1,14 +1,14 @@
 // Turn a meeting transcript into a reviewable list of tasks.
 //
 // This replaces notes2board's `parse-notes` edge function. That app is Vite —
-// no server — so anything holding the OpenAI key had to run on Supabase. Here
-// the route handler already runs server-side, so the key stays in Vercel's env
+// no server — so anything holding an AI key had to run on Supabase. Here the
+// route handler already runs server-side, so the key stays in Vercel's env
 // and never goes near the browser.
 //
 // Nothing reaches the `tasks` table from here. The result is stored as a draft
 // in `meeting_notes` and the caller gets its id, which becomes the review URL.
-// That is what makes a page refresh safe: reload the draft instead of paying
-// OpenAI for the same transcript twice.
+// That is what makes a page refresh safe: reload the draft instead of calling
+// Gemini for the same transcript twice.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
@@ -18,7 +18,7 @@ import { createMeetingNote, type ParsedTask } from '@/lib/db/meeting-notes';
 import { checkRateLimit, formatResetTime } from '@/lib/rate-limit';
 import type { TaskPriority } from '@/lib/types';
 
-/** Above this the request is refused rather than sending a large OpenAI bill.
+/** Above this the request is refused rather than sending a large AI request.
  *  ~40k characters is roughly a 2-3 hour meeting. */
 const MAX_TRANSCRIPT_CHARS = 40_000;
 const MIN_TRANSCRIPT_CHARS = 20;
@@ -138,40 +138,45 @@ Return an empty array [] if the notes contain no actionable tasks.
 `;
 }
 
-/** Ask OpenAI and pull the JSON array out of the reply. */
+/** Ask Gemini and pull the JSON array out of the reply. */
 async function extractTasks(notes: string, apiKey: string): Promise<unknown[]> {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o',
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: buildPrompt(notes) },
-      ],
-      temperature: 0.3,
-      max_tokens: 4000,
-    }),
-  });
+  const response = await fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
+    {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text: buildPrompt(notes) }] }],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 4000,
+          responseMimeType: 'application/json',
+        },
+      }),
+    }
+  );
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    // Quota is the one failure a user can act on, so name it plainly instead of
-    // letting it surface as a generic 500.
     if (response.status === 429) {
       throw new Error(
-        'The AI service is out of credit or too busy right now. Try again shortly, or top up the OpenAI account.'
+        'The Gemini free-tier limit has been reached or the service is busy. Please try again later.'
       );
     }
-    console.error('[parse-notes] OpenAI error', response.status, detail.slice(0, 500));
+    console.error('[parse-notes] Gemini error', response.status, detail.slice(0, 500));
     throw new Error('The AI service could not process these notes. Please try again.');
   }
 
-  const data = await response.json();
-  const content: unknown = data?.choices?.[0]?.message?.content;
+  const data = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const content = data.candidates?.[0]?.content?.parts
+    ?.flatMap((part) => (typeof part.text === 'string' ? [part.text] : []))
+    .join('');
 
   if (typeof content !== 'string') {
     throw new Error('The AI service returned an unexpected response.');
@@ -195,7 +200,7 @@ async function extractTasks(notes: string, apiKey: string): Promise<unknown[]> {
 
 export async function POST(req: NextRequest) {
   // ── Who is asking ─────────────────────────────────────────────────────────
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) return json({ error: 'Not signed in' }, 401);
 
@@ -233,9 +238,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    console.error('[parse-notes] OPENAI_API_KEY is not set');
+    console.error('[parse-notes] GEMINI_API_KEY is not set');
     return json({ error: 'The AI service is not configured yet.' }, 503);
   }
 

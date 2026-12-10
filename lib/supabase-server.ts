@@ -2,8 +2,8 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { Database } from './types';
 
-export function createSupabaseServerClient() {
-  const cookieStore = cookies();
+export async function createSupabaseServerClient() {
+  const cookieStore = await cookies();
 
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -20,7 +20,7 @@ export function createSupabaseServerClient() {
             });
           } catch {
             // Ignored — setAll is called from Server Components where
-            // cookies are read-only. The middleware will handle the refresh.
+            // cookies are read-only. The proxy will handle the refresh.
           }
         },
       },

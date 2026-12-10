@@ -26,6 +26,13 @@ cp .env.local.example .env.local
 | `BREVO_API_KEY` | `/api/send-email` | **No** |
 | `BREVO_SENDER_EMAIL` | Sender address. Must be verified in Brevo | — |
 | `BREVO_SENDER_NAME` | Display name | — |
+| `GEMINI_API_KEY` | `/api/parse-notes` | **No** |
+
+Create `GEMINI_API_KEY` in [Google AI Studio](https://aistudio.google.com/apikey)
+and add it to `.env.local` for local development and the Vercel environment for
+deployments. Meeting Notes uses `gemini-4-hydrogen`. Gemini's free tier has usage
+limits, and Google may use free-tier prompts to improve its products; check
+Google's current terms before sending sensitive meeting transcripts.
 
 `NEXT_PUBLIC_SITE_URL` must exactly match what is set in
 **Supabase Dashboard → Authentication → URL Configuration**. If it does not, every
@@ -168,7 +175,7 @@ Check these, because they break quietly:
 - `NEXT_PUBLIC_SITE_URL` matches the real domain **and** the Supabase URL config
 - `BREVO_SENDER_EMAIL` is verified in Brevo → Senders & IPs
 - Both storage buckets exist
-- The CSP in `middleware.ts` allows every host you actually call. Today it permits
+- The CSP in `proxy.ts` allows every host you actually call. Today it permits
   `*.supabase.co` and `api.brevo.com` only
 
 ---

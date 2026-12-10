@@ -27,7 +27,7 @@ interface Caller {
 
 /** Signed-in team member, or throw. */
 async function requireCaller(): Promise<Caller> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) throw new Error('Not signed in');
 

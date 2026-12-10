@@ -21,7 +21,7 @@ export async function updateProfileAction(
 
   if (!name) return { error: 'Name is required.', success: null };
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) return { error: 'Not authenticated.', success: null };
 
@@ -41,7 +41,7 @@ export async function updatePasswordAction(
   formData: FormData
 ): Promise<SettingsState> {
   // Rate limiting
-  const headersList = headers();
+  const headersList = await headers();
   const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const { success: rlOk, resetMs } = checkRateLimit('change-pw:' + ip);
   if (!rlOk) {
@@ -56,7 +56,7 @@ export async function updatePasswordAction(
   if (password !== confirm)
     return { error: 'Passwords do not match.', success: null };
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message, success: null };
 
@@ -80,7 +80,7 @@ export async function deleteWorkspaceAction(
   }
 
   // 1. Authenticate
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) return { error: 'Not authenticated.', success: null };
 

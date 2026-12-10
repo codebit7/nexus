@@ -2,7 +2,7 @@
 //
 // Ported from notes2board's src/utils/fileProcessor.ts with one important
 // change: the PDF worker is served from our own /public folder instead of a
-// CDN. nexus-app sets `script-src 'self'` in its CSP (middleware.ts), so the
+// CDN. nexus-app sets `script-src 'self'` in its CSP (proxy.ts), so the
 // cdnjs URL notes2board uses would be blocked here and PDF parsing would fail
 // with a confusing worker error.
 
@@ -38,10 +38,8 @@ async function extractPdfText(file: File): Promise<string> {
   // into a server bundle.
   const pdfjsLib = await import('pdfjs-dist');
 
-  // Served from public/. Copied there from node_modules/pdfjs-dist/build/.
-  // If the version in package.json changes, copy the matching worker again or
-  // pdf.js will refuse to run against a mismatched worker.
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+  // Keep this public worker in sync with the installed pdfjs-dist version.
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
   const arrayBuffer = await file.arrayBuffer();
 
@@ -76,11 +74,7 @@ async function extractPdfText(file: File): Promise<string> {
   return text;
 }
 
-/**
- * Read a transcript file and return its text.
- *
- * Throws with a message written for the user, not for a log.
- */
+
 export async function processFile(file: File): Promise<FileProcessResult> {
   if (!isSupportedFileType(file.name)) {
     throw new Error('Unsupported file. Upload a .txt, .md or .pdf file.');

@@ -25,7 +25,7 @@ import type { TeamMember } from '../types';
 
 /** The signed-in auth user, or null. One auth round-trip per request. */
 export const getRequestUser = cache(async () => {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   return user;
 });

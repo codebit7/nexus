@@ -7,8 +7,8 @@ export function generateCsrfToken(): string {
   return randomBytes(32).toString('hex');
 }
 
-export function setCsrfCookie(token: string): void {
-  const cookieStore = cookies();
+export async function setCsrfCookie(token: string): Promise<void> {
+  const cookieStore = await cookies();
   cookieStore.set(CSRF_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -18,13 +18,13 @@ export function setCsrfCookie(token: string): void {
   });
 }
 
-export function getCsrfToken(): string | undefined {
-  const cookieStore = cookies();
+export async function getCsrfToken(): Promise<string | undefined> {
+  const cookieStore = await cookies();
   return cookieStore.get(CSRF_COOKIE)?.value;
 }
 
-export function deleteCsrfCookie(): void {
-  const cookieStore = cookies();
+export async function deleteCsrfCookie(): Promise<void> {
+  const cookieStore = await cookies();
   cookieStore.delete(CSRF_COOKIE);
 }
 
@@ -32,9 +32,9 @@ export function deleteCsrfCookie(): void {
  * Verify that the CSRF token from a form submission matches the cookie.
  * Call this at the top of every portal server action that mutates data.
  */
-export function verifyCsrfToken(formData: FormData): boolean {
+export async function verifyCsrfToken(formData: FormData): Promise<boolean> {
   const tokenFromForm = formData.get('csrf_token') as string | null;
-  const tokenFromCookie = getCsrfToken();
+  const tokenFromCookie = await getCsrfToken();
 
   if (!tokenFromForm || !tokenFromCookie) return false;
   // Constant-time comparison to prevent timing attacks

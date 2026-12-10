@@ -77,7 +77,7 @@ export async function signupAction(
   const terms           = formData.get('terms') as string | null;
 
   // Rate limiting
-  const headersList = headers();
+  const headersList = await headers();
   const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const { success, resetMs } = checkRateLimit('signup:' + ip);
   if (!success) {

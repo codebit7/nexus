@@ -47,7 +47,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   // If accessed directly at /dashboard/*, redirect to /{slug}/*
   // Rewritten requests from /{slug}/* have the x-workspace-slug header
-  const headersList = headers();
+  const headersList = await headers();
   const wsSlug = headersList.get('x-workspace-slug');
 
   if (!wsSlug && orgSlug) {

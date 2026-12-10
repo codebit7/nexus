@@ -17,7 +17,7 @@ export interface ProvisionResult {
  */
 export async function provisionSignupAction(): Promise<ProvisionResult> {
   try {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const { data: { user }, error: userError } = await supabase.auth.getUser();
 
     if (userError || !user) {

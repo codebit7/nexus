@@ -15,14 +15,14 @@ export async function updateClientProfileAction(
   _prevState: SettingsState,
   formData: FormData
 ): Promise<SettingsState> {
-  if (!verifyCsrfToken(formData)) {
+  if (!(await verifyCsrfToken(formData))) {
     return { error: 'Invalid or missing CSRF token. Please refresh and try again.', success: null };
   }
 
   const name = (formData.get('name') as string)?.trim();
   if (!name) return { error: 'Name is required.', success: null };
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const clientId = cookieStore.get('portal_client_id')?.value;
   if (!clientId) return { error: 'Not authenticated.', success: null };
 
@@ -40,7 +40,7 @@ export async function updateClientPasswordAction(
   _prevState: SettingsState,
   formData: FormData
 ): Promise<SettingsState> {
-  if (!verifyCsrfToken(formData)) {
+  if (!(await verifyCsrfToken(formData))) {
     return { error: 'Invalid or missing CSRF token. Please refresh and try again.', success: null };
   }
 
@@ -55,7 +55,7 @@ export async function updateClientPasswordAction(
   if (newPassword !== confirm)
     return { error: 'Passwords do not match.', success: null };
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const clientId = cookieStore.get('portal_client_id')?.value;
   if (!clientId) return { error: 'Not authenticated.', success: null };
 
