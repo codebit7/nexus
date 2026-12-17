@@ -72,16 +72,23 @@ function NavItem({
     <Link
       href={href}
       data-active={active}
-      className="nav-item group flex items-center gap-2.5 w-full px-3 py-1.5 rounded-md
+      className="nav-item group relative flex items-center gap-3 w-full h-9 px-3 rounded-md
         text-[13px] font-medium text-[var(--text-muted)]
         hover:bg-[var(--hover-default)] hover:text-[var(--text-primary)]
-        data-[active=true]:bg-[var(--hover-strong)] data-[active=true]:text-[var(--text-primary)]
+        data-[active=true]:bg-[var(--accent-muted)] data-[active=true]:text-[var(--accent-text)]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]
         transition-colors duration-150"
     >
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full
+          bg-transparent data-[active=true]:bg-[var(--accent)]"
+        data-active={active}
+      />
       <Icon
-        size={15}
+        size={16}
         className="flex-shrink-0 text-[var(--text-faint)]
-          group-hover:text-[var(--text-muted)] group-data-[active=true]:text-[var(--text-muted)]"
+          group-hover:text-[var(--text-muted)] group-data-[active=true]:text-[var(--accent-text)]"
       />
       {label}
     </Link>
@@ -90,9 +97,9 @@ function NavItem({
 
 function SidebarSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="pt-4">
-      <div className="px-3 pb-1">
-        <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em]">
+    <div className="pt-5">
+      <div className="px-3 pb-2">
+        <span className="text-[10px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">
           {label}
         </span>
       </div>
@@ -141,9 +148,12 @@ export default function DashboardShell({
 
   // Reset sidebar when navigating away from a board page
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setSearchOpen(false);
-    if (!isBoardPage) setSidebarCollapsed(false);
+    const reset = window.setTimeout(() => {
+      setMobileMenuOpen(false);
+      setSearchOpen(false);
+      if (!isBoardPage) setSidebarCollapsed(false);
+    }, 0);
+    return () => clearTimeout(reset);
   }, [pathname, isBoardPage]);
 
   // Ctrl+K / Cmd+K to open search (case-insensitive — caps lock safe)
@@ -178,28 +188,32 @@ export default function DashboardShell({
   const sidebarContent = (
     <>
       {/* Workspace header */}
-      <div className="flex items-center gap-2 px-3 h-[60px] shrink-0 border-b border-[var(--border-subtle)]">
-        <div className="w-6 h-6 rounded-md bg-[var(--accent)] flex items-center justify-center shrink-0">
+      <div className="flex items-center gap-2.5 px-3 h-16 shrink-0 border-b border-[var(--border-subtle)]">
+        <div className="w-7 h-7 rounded-md bg-[var(--accent)] flex items-center justify-center shrink-0 shadow-[var(--shadow-sm)]">
           <span className="text-white text-[11px] font-medium">
             {orgName ? orgName[0].toUpperCase() : 'N'}
           </span>
         </div>
-        <span className="text-[13px] font-medium text-[var(--text-primary)] flex-1 truncate">
+        <span className="text-[13px] font-medium text-[var(--text-primary)] flex-1 min-w-0 truncate">
           {orgName ?? 'Workspace'}
         </span>
         <ThemeToggle className="h-7 w-7" />
       </div>
 
       {/* Search button */}
-      <div className="px-2 py-2">
+      <div className="px-2 pt-3 pb-2">
         <button
           onClick={() => setSearchOpen(true)}
-          className="flex items-center gap-2 w-full px-2 py-1.5 rounded-md
-          text-[13px] text-[var(--text-muted)] hover:bg-[var(--hover-default)] hover:text-[var(--text-primary)]
-          transition-colors duration-150">
+          className="flex items-center gap-2.5 w-full h-9 px-3 rounded-md border border-transparent
+          text-[13px] text-[var(--text-muted)] bg-[var(--hover-subtle)]
+          hover:border-[var(--border-subtle)] hover:bg-[var(--hover-default)] hover:text-[var(--text-primary)]
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]
+          transition-colors duration-150"
+        >
           <Search size={15} />
-          Search...
-          <kbd className="ml-auto text-[11px] text-[var(--text-faint)] font-mono">Ctrl+K</kbd>
+          <span className="truncate">Search...</span>
+          <kbd className="ml-auto rounded border border-[var(--border-default)] bg-[var(--bg-elevated)]
+            px-1.5 py-0.5 text-[10px] text-[var(--text-faint)] font-mono">Ctrl+K</kbd>
         </button>
       </div>
 
@@ -223,7 +237,7 @@ export default function DashboardShell({
       </nav>
 
       {/* User row — avatar + name/role (link to Settings) + logout icon */}
-      <div className="flex items-center gap-3 px-3 py-3 mb-2 border-t border-[var(--border-subtle)]">
+      <div className="flex items-center gap-2 px-3 py-3 border-t border-[var(--border-subtle)]">
         <Link
           href={`${base}/settings`}
           title="Account settings"
@@ -283,12 +297,14 @@ export default function DashboardShell({
 
         {/* ── Mobile top bar ─────────────────────────────────────────── */}
         <header className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between
-          bg-[var(--bg-page)] border-b border-[var(--border-default)] px-4 h-12 lg:hidden">
+          bg-[var(--bg-page)]/95 backdrop-blur-md border-b border-[var(--border-default)] px-4 h-12 lg:hidden">
           <button
             type="button"
             onClick={toggleMenu}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="p-2 sm:p-1.5 rounded-md text-[var(--text-faint)] hover:text-[var(--text-muted)] hover:bg-[var(--hover-default)]
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md
+              text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-default)]
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]
               transition-colors duration-150"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}

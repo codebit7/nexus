@@ -11,6 +11,57 @@
 				"$tsc"
 			],
 			"group": "build"
+		},
+		{
+			"label": "Lint Phase 2 shell",
+			"type": "shell",
+			"command": "npm run lint",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$eslint"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Build Phase 2 shell",
+			"type": "shell",
+			"command": "npm run build",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Lint changed Phase 2 files",
+			"type": "shell",
+			"command": "npx eslint app/dashboard/DashboardShell.tsx components/layout/SearchCommandPalette.tsx",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$eslint"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Review Phase 2 diff",
+			"type": "shell",
+			"command": "git --no-pager diff --stat && git --no-pager diff -- app/dashboard/DashboardShell.tsx components/layout/SearchCommandPalette.tsx",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Review final Phase 2 diff",
+			"type": "shell",
+			"command": "git --no-pager diff --stat; git --no-pager diff -- app/dashboard/DashboardShell.tsx components/layout/SearchCommandPalette.tsx",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }
