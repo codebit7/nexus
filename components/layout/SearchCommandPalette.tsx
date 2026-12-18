@@ -95,8 +95,6 @@ export default function SearchCommandPalette({ slug, isAdmin, memberId, onClose 
     return flat;
   }, [grouped]);
 
-  useEffect(() => { setActiveIdx(0); }, [query]);
-
   const navigate = useCallback(
     (r: SearchResult) => {
       onClose();
@@ -136,23 +134,33 @@ export default function SearchCommandPalette({ slug, isAdmin, memberId, onClose 
 
       {/* Palette */}
       <div
-        className="relative w-full max-w-[560px] mx-4 bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg shadow-[var(--shadow-modal)] animate-scale-in overflow-hidden"
+        className="relative w-full max-w-[560px] mx-4 bg-[var(--bg-card)] border border-[var(--border-default)]
+          rounded-xl shadow-[var(--shadow-modal)] animate-scale-in overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search input */}
-        <div className="flex items-center gap-3 px-4 border-b border-[var(--border-subtle)]">
-          <Search size={16} className="text-[var(--text-faint)] shrink-0" />
+        <div className="flex items-center gap-3 px-4 min-h-14 border-b border-[var(--border-subtle)]">
+          <Search size={16} className="text-[var(--text-subtle)] shrink-0" />
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIdx(0);
+            }}
             onKeyDown={onKeyDown}
             placeholder="Search projects, tasks, clients, invoices..."
-            className="flex-1 py-3.5 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none"
+            className="flex-1 py-3.5 bg-transparent text-[14px] text-[var(--text-primary)]
+              placeholder:text-[var(--placeholder)] focus:outline-none"
           />
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-default)] transition-colors duration-150"
+            type="button"
+            aria-label="Close search"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md
+              text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-default)]
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]
+              transition-colors duration-150"
           >
             <X size={14} />
           </button>
@@ -165,8 +173,8 @@ export default function SearchCommandPalette({ slug, isAdmin, memberId, onClose 
               <div className="w-5 h-5 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : flatList.length === 0 ? (
-            <div className="py-8 text-center">
-              <p className="text-[13px] text-[var(--text-faint)]">
+            <div className="px-4 py-10 text-center">
+              <p className="text-[13px] text-[var(--text-subtle)]">
                 {query ? "No results found" : "No items to search"}
               </p>
             </div>
@@ -192,8 +200,10 @@ export default function SearchCommandPalette({ slug, isAdmin, memberId, onClose 
                         onClick={() => navigate(r)}
                         onMouseEnter={() => setActiveIdx(idx)}
                         className={[
-                          "w-full flex items-center gap-3 px-4 py-2 text-left transition-colors duration-100",
-                          isActive ? "bg-[var(--hover-default)]" : "",
+                          "w-full flex items-center gap-3 px-4 py-2.5 text-left",
+                          "focus-visible:outline-none",
+                          "transition-colors duration-100",
+                          isActive ? "bg-[var(--accent-muted)]" : "hover:bg-[var(--hover-subtle)]",
                         ].join(" ")}
                       >
                         <Icon size={15} style={{ color: meta.color }} className="shrink-0" />
