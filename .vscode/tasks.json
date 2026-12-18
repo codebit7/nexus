@@ -62,6 +62,81 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Lint Phase 3 dashboard",
+			"type": "shell",
+			"command": "npx eslint app/dashboard/DashboardClient.tsx app/dashboard/page.tsx",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$eslint"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Build Phase 3 dashboard",
+			"type": "shell",
+			"command": "npm run build",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Review Phase 3 diff",
+			"type": "shell",
+			"command": "git --no-pager diff --stat; git --no-pager diff -- app/dashboard/DashboardClient.tsx app/dashboard/page.tsx",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify dashboard light contrast",
+			"type": "shell",
+			"command": "npx eslint app/dashboard/DashboardClient.tsx",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$eslint"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Build dashboard contrast fix",
+			"type": "shell",
+			"command": "npm run build",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Lint professional dashboard",
+			"type": "shell",
+			"command": "npx eslint app/dashboard/DashboardClient.tsx app/dashboard/loading.tsx",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$eslint"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Build professional dashboard",
+			"type": "shell",
+			"command": "npm run build",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
 		}
 	]
 }
