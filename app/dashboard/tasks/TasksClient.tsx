@@ -110,8 +110,9 @@ function OrchestraCard({
       className={[
         "group relative rounded-[10px] cursor-pointer select-none",
         "bg-[var(--bg-card)] border border-[var(--border-default)]",
-        "hover:border-[var(--border-hover)]",
-        "transition-colors duration-150",
+          "shadow-[var(--shadow-sm)] hover:border-[var(--border-hover)]",
+          "hover:bg-[var(--hover-subtle)] focus-visible:outline-none focus-visible:border-[var(--accent-border)]",
+          "transition-[background-color,border-color,box-shadow,transform] duration-150",
         isDragging
           ? "shadow-[var(--shadow-modal)] scale-[1.015] rotate-[0.5deg]"
           : "",
@@ -129,8 +130,8 @@ function OrchestraCard({
         />
       )}
 
-      <div className="px-4 pt-4 pb-3">
-        <p className="text-[13.5px] text-[var(--text-secondary)] leading-[1.4]">
+      <div className="px-4 pt-4 pb-3.5">
+        <p className="text-[14px] font-medium text-[var(--text-primary)] leading-[1.45]">
           {task.title}
         </p>
 
@@ -243,9 +244,8 @@ function AddBoardDialog({
                 placeholder="e.g. In Testing, Review, QA..."
                 autoFocus
                 className="w-full px-3 py-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)]
-                  text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-fainter)]
+                  text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-faint)]
                   focus:outline-none focus:border-[var(--border-hover)]
-                  focus:ring-1 focus:ring-[var(--accent-ring)]
                   transition-colors duration-150"
               />
             </div>
@@ -458,7 +458,7 @@ export default function TasksClient({
     <div className="flex flex-col h-full bg-[var(--bg-page)]">
 
       {/* ═══ Top Toolbar ═══════════════════════════════════════════════════ */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px] border-b border-[var(--border-subtle)] shrink-0 gap-3">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {project ? (
             <>
@@ -489,9 +489,9 @@ export default function TasksClient({
           {isAdmin && (
             <button
               onClick={() => setAddBoardOpen(true)}
-              className="flex items-center gap-2 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-sm font-medium
+              className="flex h-9 items-center gap-2 px-2.5 sm:px-3.5 rounded-md text-[13px] font-medium
                 text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-default)]
-                hover:bg-[var(--hover-default)] transition-colors duration-150"
+                hover:bg-[var(--hover-default)] transition-colors duration-150 shadow-[var(--shadow-sm)]"
               title="Add Board"
             >
               <Plus size={14} />
@@ -500,8 +500,8 @@ export default function TasksClient({
           )}
           <button
             onClick={() => openTaskForm(project?.id)}
-            className="flex items-center gap-2 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-sm font-medium
-              bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150"
+            className="flex h-9 items-center gap-2 px-2.5 sm:px-3.5 rounded-md text-[13px] font-medium
+              bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150 shadow-[var(--shadow-sm)]"
             title="New Task"
           >
             <Plus size={14} />
@@ -512,13 +512,13 @@ export default function TasksClient({
 
       {/* ═══ Tab Bar ════════════════════════════════════════════════════════ */}
       {!project && (
-        <div className="flex items-center gap-1 px-4 sm:px-6 h-[48px] border-b border-[var(--border-subtle)] shrink-0 overflow-x-auto">
+        <div className="flex items-center gap-1 px-4 sm:px-8 h-12 border-b border-[var(--border-subtle)] shrink-0 overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.value}
               onClick={() => setActiveTab(tab.value)}
               className={[
-                "px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150",
+                "h-8 px-3 rounded-md text-[13px] font-medium transition-colors duration-150",
                 activeTab === tab.value
                   ? "bg-[var(--accent)] text-white"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-default)]",
@@ -555,7 +555,7 @@ export default function TasksClient({
                   ].join(" ")}
                 >
                   {/* ── Column header ───────────────────────────────── */}
-                  <div className="flex items-center justify-between px-4 h-[42px] shrink-0">
+                  <div className="flex items-center justify-between px-4 sm:px-5 h-12 shrink-0 border-b border-[var(--border-subtle)]">
                     <div className="flex items-center gap-2 min-w-0">
                       <StatusDot color={col.color} />
                       <span className="text-[13px] text-[var(--text-muted)] truncate">
@@ -574,7 +574,7 @@ export default function TasksClient({
                       {colTasks.length > 0 && (
                         <span className="shrink-0 flex items-center justify-center min-w-[20px] h-[18px]
                           px-1.5 rounded-full text-[10px] font-medium tabular-nums
-                          bg-[var(--tint-red)] text-[var(--priority-urgent)]">
+                          bg-[var(--tint-accent)] text-[var(--accent)]">
                           {colTasks.length}/{totalTasks}
                         </span>
                       )}
@@ -613,7 +613,7 @@ export default function TasksClient({
                         {...provided.droppableProps}
                         className={[
                           "flex-1 overflow-y-auto scrollbar-orchestra",
-                          "px-3 sm:px-7 pt-2 pb-4",
+                          "px-3 sm:px-5 pt-3 pb-4",
                           "flex flex-col gap-3",
                           snapshot.isDraggingOver
                             ? "bg-[var(--hover-subtle)]"
@@ -635,6 +635,7 @@ export default function TasksClient({
                                   ref={dragProvided.innerRef}
                                   {...dragProvided.draggableProps}
                                   {...(locked ? {} : dragProvided.dragHandleProps)}
+                                  className={locked ? "" : "cursor-grab active:cursor-grabbing"}
                                 >
                                   <OrchestraCard
                                     task={task}
@@ -651,11 +652,11 @@ export default function TasksClient({
 
                         {/* Empty state */}
                         {colTasks.length === 0 && !snapshot.isDraggingOver && (
-                          <div className="px-1 pt-2">
-                            <p className="text-[13px] text-[var(--text-muted)] mb-1">
+                          <div className="rounded-lg border border-dashed border-[var(--border-subtle)] px-3 py-5 text-center">
+                            <p className="text-[12px] font-medium text-[var(--text-muted)] mb-1">
                               {col.label}
                             </p>
-                            <p className="text-[12px] text-[var(--text-fainter)] leading-[1.6]">
+                            <p className="text-[11px] text-[var(--text-faint)] leading-[1.6]">
                               Drag tasks here or create a new one.
                             </p>
                           </div>

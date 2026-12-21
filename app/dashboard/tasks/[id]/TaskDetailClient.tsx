@@ -92,7 +92,7 @@ function PriorityBadge({ priority }: { priority: TaskPriority }) {
   const Icon = config.icon;
   
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium"
+    <span className="inline-flex h-7 items-center gap-1.5 px-3 rounded-full text-[11px] font-medium"
       style={{ background: config.bg, color: config.text }}>
       <Icon size={10} style={{ color: config.iconColor }} />
       {config.label}
@@ -104,7 +104,7 @@ function StatusBadge({ status }: { status: TaskStatus }) {
   const config = STATUS_CONFIG[status] ?? STATUS_CONFIG.todo;
   
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium"
+    <span className="inline-flex h-7 items-center gap-1.5 px-3 rounded-full text-[11px] font-medium"
       style={{ background: config.bg, color: config.text }}>
       <span className="w-1.5 h-1.5 rounded-full" style={{ background: config.dot }} />
       {config.label}
@@ -129,7 +129,7 @@ function CommentItem({ comment }: { comment: CommentWithAuthor }) {
         <span className="text-xs font-medium text-[var(--accent)]">{initials}</span>
       </div>
       <div className="flex-1">
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 py-3">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 py-3.5">
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-xs font-medium text-[var(--text-muted)]">{authorName}</span>
             <span className="text-[11px] text-[var(--text-faint)]">{date}</span>
@@ -147,7 +147,7 @@ function FileItem({ file }: { file: ProjectFile }) {
       href={file.file_url ?? "#"}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 py-3 hover:border-[var(--border-hover)] hover:bg-[var(--bg-elevated)] transition-colors duration-150 group"
+      className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 py-3 hover:border-[var(--border-hover)] hover:bg-[var(--hover-subtle)] transition-colors duration-150 group"
     >
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--tint-accent)]">
         <FileText className="h-5 w-5 text-[var(--accent)]" />
@@ -313,7 +313,7 @@ export default function TaskDetailClient({
     <div className="flex flex-col h-full bg-[var(--bg-page)]">
       
       {/* Header toolbar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px] border-b border-[var(--border-subtle)] shrink-0 gap-3">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3">
           {/* Native anchor instead of <Link> — the sidebar swaps tasks with
               window.history.replaceState(), which desyncs the App Router's
@@ -336,29 +336,32 @@ export default function TaskDetailClient({
 
       {/* Main content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 sm:p-6">
+        <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
           
           {/* Task sidebar and content - 2 column layout */}
           <div className="flex gap-6 items-start">
             
             {/* Left sidebar - Task list */}
             <aside className="hidden lg:block w-[320px] shrink-0">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden sticky top-6">
-                <div className="p-4 border-b border-[var(--border-subtle)]">
+              <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden sticky top-6 shadow-[var(--shadow-sm)]">
+                <div className="p-4 border-b border-[var(--border-default)]">
                   <div className="flex items-center gap-2 mb-3">
                     <Layers size={14} className="text-[var(--accent)]" />
                     <h2 className="text-[13px] font-medium text-[var(--text-primary)]">
                       {task.assignee ? `${task.assignee.name.split(" ")[0]}'s Tasks` : "All Tasks"}
                     </h2>
                   </div>
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-faint)]" />
+                  <div className="relative h-10">
+                    <Search
+                      strokeWidth={1.75}
+                      className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]"
+                    />
                     <input
                       type="text"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search tasks..."
-                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-border)] transition-colors duration-150"
+                      className="block h-10 w-full pl-10 pr-3 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-[13px] leading-10 placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-border)] transition-colors duration-150"
                     />
                   </div>
                 </div>
@@ -384,7 +387,7 @@ export default function TaskDetailClient({
                             "w-full text-left px-4 py-3 border-b border-[var(--border-subtle)] last:border-0 transition-colors duration-150",
                             isActive
                               ? "bg-[var(--tint-accent)] border-l-2 border-l-[#5e6ad2]"
-                              : "hover:bg-[var(--hover-default)]",
+                              : "hover:bg-[var(--hover-subtle)] focus-visible:outline-none focus-visible:bg-[var(--hover-default)]",
                           ].join(" ")}
                         >
                           <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -431,12 +434,12 @@ export default function TaskDetailClient({
             <div className="flex-1 min-w-0">
               {loading ? (
                 <div className="space-y-6 animate-pulse">
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
                     <div className="p-4 sm:p-6">
                       <div className="h-8 w-64 bg-[var(--hover-default)] rounded mb-3" />
                       <div className="h-4 w-32 bg-[var(--hover-default)] rounded" />
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 border-t border-[var(--border-subtle)]">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 border-t border-[var(--border-default)]">
                       {[1,2,3,4].map(i => (
                         <div key={i} className="space-y-2">
                           <div className="h-3 w-16 bg-[var(--hover-default)] rounded" />
@@ -445,7 +448,7 @@ export default function TaskDetailClient({
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-6">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-sm)]">
                     <div className="h-6 w-32 bg-[var(--hover-default)] rounded mb-4" />
                     <div className="space-y-3">
                       {[1,2,3].map(i => (
@@ -462,9 +465,9 @@ export default function TaskDetailClient({
                 <div className="space-y-6">
                   
                   {/* Task Header Card */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
                     <div className="p-4 sm:p-6">
-                      <div className="flex items-start justify-between gap-4 mb-4">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-2">
                             <StatusBadge status={task.status as TaskStatus} />
@@ -475,7 +478,7 @@ export default function TaskDetailClient({
                               </span>
                             )}
                           </div>
-                          <h1 className="text-xl font-medium text-[var(--text-primary)] mb-2">
+                          <h1 className="text-[22px] sm:text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] mb-2 break-words">
                             {task.title}
                           </h1>
                           {projectName && task.project_id && (
@@ -491,16 +494,16 @@ export default function TaskDetailClient({
                         {isAdmin && (
                           <button 
                             onClick={() => setEditOpen(true)} 
-                            className="px-3 py-1.5 rounded-lg text-[12px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-default)] border border-[var(--border-default)] transition-colors duration-150 flex items-center gap-1.5 shrink-0"
+                            className="h-8 self-start px-3 rounded-md text-[12px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-default)] border border-[var(--border-default)] transition-colors duration-150 flex items-center gap-1.5 shrink-0 shadow-[var(--shadow-sm)]"
                           >
                             <Pencil className="h-3.5 w-3.5" /> Edit
                           </button>
                         )}
                       </div>
 
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-4 border-t border-[var(--border-subtle)]">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 pt-5 border-t border-[var(--border-default)]">
                         <div>
-                          <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">
+                          <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">
                             Assignee
                           </p>
                           {task.assignee ? (
@@ -518,7 +521,7 @@ export default function TaskDetailClient({
                         </div>
 
                         <div>
-                          <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">
+                          <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">
                             Due Date
                           </p>
                           {task.due_date ? (
@@ -534,7 +537,7 @@ export default function TaskDetailClient({
                         </div>
 
                         <div>
-                          <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">
+                          <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">
                             Created
                           </p>
                           <span className="text-sm text-[var(--text-muted)]">
@@ -543,7 +546,7 @@ export default function TaskDetailClient({
                         </div>
 
                         <div>
-                          <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">
+                          <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">
                             Priority
                           </p>
                           <PriorityBadge priority={task.priority as TaskPriority} />
@@ -551,8 +554,8 @@ export default function TaskDetailClient({
                       </div>
 
                       {tags.length > 0 && (
-                        <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
-                          <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-2">
+                        <div className="mt-6 pt-5 border-t border-[var(--border-default)]">
+                          <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">
                             Tags
                           </p>
                           <div className="flex flex-wrap gap-1.5">
@@ -577,8 +580,8 @@ export default function TaskDetailClient({
                       )}
 
                       {task.description && (
-                        <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
-                          <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-2">
+                        <div className="mt-6 pt-5 border-t border-[var(--border-default)]">
+                          <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">
                             Description
                           </p>
                           <p className="text-sm text-[var(--text-muted)] leading-relaxed whitespace-pre-wrap">
@@ -590,8 +593,8 @@ export default function TaskDetailClient({
                   </div>
 
                   {/* Attachments Section */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-6">
-                    <div className="flex items-center justify-between mb-4">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-4 sm:p-6 shadow-[var(--shadow-sm)]">
+                    <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
                         <Paperclip size={14} className="text-[var(--text-faint)]" />
                         <h2 className="text-sm font-medium text-[var(--text-primary)]">Attachments</h2>
@@ -605,8 +608,8 @@ export default function TaskDetailClient({
                       <button
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploading}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium
-                          bg-[var(--bg-input)] text-[var(--text-muted)] hover:text-[var(--accent)] border border-[var(--border-default)] transition-colors duration-150"
+                        className="flex h-9 items-center gap-1.5 px-3.5 rounded-md text-[12px] font-medium
+                          bg-[var(--bg-input)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--hover-default)] transition-colors duration-150 shadow-[var(--shadow-sm)]"
                       >
                         <Upload size={12} />
                         {uploading ? "Uploading..." : "Upload File"}
@@ -622,7 +625,7 @@ export default function TaskDetailClient({
                     {files.length === 0 ? (
                       <div
                         onClick={() => fileInputRef.current?.click()}
-                        className="rounded-lg border border-dashed border-[var(--border-default)] bg-[var(--bg-input)] px-6 py-8 text-center cursor-pointer hover:border-[var(--accent-border)] transition-colors duration-150"
+                        className="rounded-lg border border-dashed border-[var(--border-default)] bg-[var(--bg-input)] px-6 py-10 text-center cursor-pointer hover:border-[var(--accent-border)] hover:bg-[var(--hover-subtle)] transition-colors duration-150"
                       >
                         <Upload className="mx-auto h-8 w-8 text-[var(--text-faint)] mb-2" />
                         <p className="text-sm text-[var(--text-faint)]">Click to upload a file</p>
@@ -636,8 +639,8 @@ export default function TaskDetailClient({
                   </div>
 
                   {/* Comments Section */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-6">
-                    <div className="flex items-center gap-2 mb-5">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-4 sm:p-6 shadow-[var(--shadow-sm)]">
+                    <div className="flex items-center gap-2 mb-5 h-6">
                       <MessageSquare size={14} className="text-[var(--text-faint)]" />
                       <h2 className="text-sm font-medium text-[var(--text-primary)]">Comments</h2>
                       {comments.length > 0 && (
@@ -650,7 +653,9 @@ export default function TaskDetailClient({
                     <div className="space-y-4 mb-5">
                       {comments.map((comment) => <CommentItem key={comment.id} comment={comment} />)}
                       {comments.length === 0 && (
-                        <p className="text-sm text-[var(--text-faint)] text-center py-4">No comments yet. Start the conversation.</p>
+                        <div className="rounded-lg border border-dashed border-[var(--border-subtle)] py-8 text-center">
+                          <p className="text-[13px] text-[var(--text-faint)]">No comments yet. Start the conversation.</p>
+                        </div>
                       )}
                     </div>
 
@@ -674,14 +679,14 @@ export default function TaskDetailClient({
                           placeholder="Add a comment..."
                           rows={3}
                           className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)] 
-                            px-4 py-2.5 text-sm text-[var(--text-muted)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-border)]"
+                            px-4 py-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-border)]"
                         />
                         <div className="flex justify-end mt-2">
                           <button
                             type="submit"
                             disabled={!commentText.trim() || submitting}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium
-                              bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150
+                            className="flex h-9 items-center gap-1.5 px-3.5 rounded-md text-[12px] font-medium
+                              bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150 shadow-[var(--shadow-sm)]
                               disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <Send size={12} />

@@ -4,7 +4,7 @@ export default function ProjectBoardLoading() {
     <div className="flex flex-col h-full bg-[var(--bg-page)] animate-pulse">
 
       {/* Top toolbar — back arrow + folder icon + project name/subtitle + actions */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px]
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16
         border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className={`h-7 w-7 rounded-lg ${BAR}`} />
@@ -30,7 +30,7 @@ export default function ProjectBoardLoading() {
                 colIdx < arr.length - 1 ? 'border-r border-[var(--border-subtle)]' : '',
               ].join(' ')}>
               {/* Column header */}
-              <div className="flex items-center justify-between px-4 h-[42px] shrink-0">
+              <div className="flex items-center justify-between px-4 sm:px-5 h-12 shrink-0 border-b border-[var(--border-subtle)]">
                 <div className="flex items-center gap-2">
                   <div className={`h-3.5 w-3.5 rounded-full ${BAR}`} />
                   <div className={`h-3 w-20 ${BAR}`} />
@@ -39,7 +39,7 @@ export default function ProjectBoardLoading() {
                 <div className={`h-4 w-4 ${BAR}`} />
               </div>
               {/* Cards */}
-              <div className="flex-1 overflow-y-auto px-3 sm:px-7 pt-2 pb-4 flex flex-col gap-3">
+              <div className="flex-1 overflow-y-auto px-3 sm:px-5 pt-3 pb-4 flex flex-col gap-3">
                 {Array.from({ length: col === 1 ? 4 : 3 }).map((_, i) => (
                   <div key={i}
                     className="rounded-[10px] bg-[var(--bg-card)] border border-[var(--border-default)] p-3 space-y-2.5">
