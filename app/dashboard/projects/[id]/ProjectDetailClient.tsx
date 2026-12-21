@@ -385,7 +385,7 @@ export default function ProjectDetailClient({
     <div className="flex flex-col h-full bg-[var(--bg-page)]">
       
       {/* Header toolbar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px] border-b border-[var(--border-subtle)] shrink-0 gap-3">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3">
           {/* Native anchor — sidebar's replaceState() breaks Next.js client nav.
               See TaskDetailClient back button for details. */}
@@ -419,15 +419,15 @@ export default function ProjectDetailClient({
 
       {/* Main content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 sm:p-6">
+        <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
           
           {/* Project sidebar and content - 2 column layout */}
           <div className="flex gap-6 items-start">
             
             {/* Left sidebar - Project list */}
             <aside className="hidden lg:block w-[320px] shrink-0">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden sticky top-6">
-                <div className="p-4 border-b border-[var(--border-subtle)]">
+              <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden sticky top-6 shadow-[var(--shadow-sm)]">
+                <div className="p-4 border-b border-[var(--border-default)]">
                   <div className="flex items-center gap-2 mb-3">
                     <Layers size={14} className="text-[var(--accent)]" />
                     <h2 className="text-[13px] font-medium text-[var(--text-primary)]">All Projects</h2>
@@ -467,7 +467,7 @@ export default function ProjectDetailClient({
                             "w-full text-left px-4 py-3 border-b border-[var(--border-subtle)] last:border-0 transition-colors duration-150",
                             isActive
                               ? "bg-[var(--tint-accent)] border-l-2 border-l-[var(--accent)]"
-                              : "hover:bg-[var(--hover-default)]",
+                              : "hover:bg-[var(--hover-subtle)] focus-visible:outline-none focus-visible:bg-[var(--hover-default)]",
                           ].join(" ")}
                         >
                           <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -501,7 +501,7 @@ export default function ProjectDetailClient({
                 {/* Sidebar pagination */}
                 {(sidebarPage > 0 || sidebarHasMore) && (
                   <div className="flex items-center justify-between px-4 py-2
-                    border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+                    border-t border-[var(--border-default)] bg-[var(--bg-card)]">
                     <button
                       onClick={() => fetchSidebar(sidebarPage - 1)}
                       disabled={sidebarPage === 0 || sidebarSearching}
@@ -530,12 +530,12 @@ export default function ProjectDetailClient({
             <div className="flex-1 min-w-0">
               {loading ? (
                 <div className="space-y-6 animate-pulse">
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
                     <div className="p-4 sm:p-6">
                       <div className="h-8 w-64 bg-[var(--hover-default)] rounded mb-3" />
                       <div className="h-4 w-32 bg-[var(--hover-default)] rounded" />
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 border-t border-[var(--border-subtle)]">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 border-t border-[var(--border-default)]">
                       {[1,2,3,4].map(i => (
                         <div key={i} className="space-y-2">
                           <div className="h-3 w-16 bg-[var(--hover-default)] rounded" />
@@ -544,7 +544,7 @@ export default function ProjectDetailClient({
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-6">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-sm)]">
                     <div className="h-6 w-32 bg-[var(--hover-default)] rounded mb-4" />
                     <div className="space-y-3">
                       {[1,2,3].map(i => (
@@ -561,13 +561,13 @@ export default function ProjectDetailClient({
                 <div className="space-y-6">
                   
                   {/* Project header card */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
                     <div className="p-4 sm:p-6">
                       <div className="flex items-start justify-between gap-4 mb-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-2">
                             <StatusIcon size={16} className={cfg.text} />
-                            <h1 className="text-xl font-medium text-[var(--text-primary)] truncate">
+                            <h1 className="text-[22px] sm:text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] truncate">
                               {project.name}
                             </h1>
                           </div>
@@ -609,9 +609,9 @@ export default function ProjectDetailClient({
                           onCancel={() => setEditing(false)} 
                         />
                       ) : (
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-4 border-t border-[var(--border-subtle)]">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-5 border-t border-[var(--border-default)]">
                           <div>
-                            <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">Deadline</p>
+                            <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">Deadline</p>
                             <div className="flex items-center gap-1.5">
                               <Calendar size={14} className={isOverdue ? "text-[var(--priority-urgent)]" : "text-[var(--text-faint)]"} />
                               <span className={`text-[13px] font-medium ${isOverdue ? "text-[var(--priority-urgent)]" : "text-[var(--text-primary)]"}`}>
@@ -621,7 +621,7 @@ export default function ProjectDetailClient({
                           </div>
                           
                           <div>
-                            <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">Total Value</p>
+                            <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">Total Value</p>
                             <div className="flex items-center gap-1.5">
                               <DollarSign size={14} className="text-[var(--text-faint)]" />
                               <span className="text-[13px] font-medium text-[var(--text-primary)]">
@@ -631,7 +631,7 @@ export default function ProjectDetailClient({
                           </div>
                           
                           <div>
-                            <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">Task Progress</p>
+                            <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">Task Progress</p>
                             <div className="flex items-center gap-1.5">
                               <CheckSquare size={14} className="text-[var(--text-faint)]" />
                               <span className="text-[13px] font-medium text-[var(--text-primary)]">
@@ -641,7 +641,7 @@ export default function ProjectDetailClient({
                           </div>
                           
                           <div>
-                            <p className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em] mb-1.5">Completion</p>
+                            <p className="text-[10px] font-medium text-[var(--text-subtle)] uppercase tracking-[0.08em] mb-2">Completion</p>
                             <div>
                               <div className="flex items-center justify-between mb-1">
                                 <span className="text-[11px] text-[var(--text-faint)]">{progressPercent}%</span>
@@ -660,8 +660,8 @@ export default function ProjectDetailClient({
                   </div>
 
                   {/* Tasks section */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
-                    <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[var(--border-subtle)]">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
+                    <div className="flex items-center justify-between px-4 sm:px-6 h-14 border-b border-[var(--border-default)]">
                       <div className="flex items-center gap-2">
                         <CheckSquare size={14} className="text-[var(--accent)]" />
                         <h2 className="text-[13px] font-medium text-[var(--text-primary)]">Tasks</h2>
@@ -701,7 +701,9 @@ export default function ProjectDetailClient({
                             <div key={task.id}>
                               <button
                                 onClick={() => router.push(`/${slug}/tasks/${task.id}`)}
-                                className="flex w-full items-center gap-3 px-4 sm:px-6 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-elevated)]"
+                                className="flex w-full items-center gap-3 px-4 sm:px-6 py-3.5 text-left
+                                  transition-colors duration-150 hover:bg-[var(--hover-subtle)]
+                                  focus-visible:outline-none focus-visible:bg-[var(--hover-default)]"
                               >
                                 <div className="flex-1 min-w-0">
                                   <p className="text-[13px] font-medium text-[var(--text-primary)] truncate mb-1">
