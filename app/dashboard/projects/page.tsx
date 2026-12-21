@@ -20,23 +20,46 @@ export default async function ProjectsPage() {
   const memberId = member?.id ?? '';
   const hasMember = Boolean(member);
 
-  const { data: projects, total: totalProjects } = !hasMember
+  const projectsResult = !hasMember
     ? { data: [], total: 0 }
     : isAdmin
-      ? await getProjectsPaginated(0, PAGE_SIZE)
-      : await getProjectsByMemberPaginated(memberId, 0, PAGE_SIZE);
+      ? await getProjectsPaginated(0, PAGE_SIZE).catch((error) => {
+          console.error('Unable to load projects:', error);
+          return { data: [], total: 0 };
+        })
+      : await getProjectsByMemberPaginated(memberId, 0, PAGE_SIZE).catch((error) => {
+          console.error('Unable to load projects:', error);
+          return { data: [], total: 0 };
+        });
+
+  const projects = projectsResult.data;
+  const totalProjects = projectsResult.total;
 
   // For task counts: admin gets all, member gets only their projects
   const projectIds = projects.map((p) => p.id);
   const [clients, taskCounts] = await Promise.all([
     !hasMember
-      ? []
-      : isAdmin ? getClients() : getClientsByMember(memberId),
-    !hasMember
-      ? {}
+      ? Promise.resolve([])
       : isAdmin
-        ? getTaskCountsByProject()
-        : getTaskCountsByProjectFiltered(projectIds),
+        ? getClients().catch((error) => {
+            console.error('Unable to load project clients:', error);
+            return [];
+          })
+        : getClientsByMember(memberId).catch((error) => {
+            console.error('Unable to load project clients:', error);
+            return [];
+          }),
+    !hasMember
+      ? Promise.resolve({})
+      : isAdmin
+        ? getTaskCountsByProject().catch((error) => {
+            console.error('Unable to load project task counts:', error);
+            return {};
+          })
+        : getTaskCountsByProjectFiltered(projectIds).catch((error) => {
+            console.error('Unable to load project task counts:', error);
+            return {};
+          }),
   ]);
 
   return (

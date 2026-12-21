@@ -30,23 +30,45 @@ export default async function DashboardPage() {
   // signup), return empty data rather than querying with an invalid empty ID.
   const hasMember = Boolean(member);
 
-  const [recentTasks, taskStats, projects] = await Promise.all([
+  const [recentTasksResult, taskStatsResult, projectsResult] = await Promise.all([
     !hasMember
-      ? []
+      ? Promise.resolve([])
       : isAdmin
-        ? getRecentTasksWithAssignees(5)
-        : getRecentTasksWithAssigneesByMember(memberId, 5),
+        ? getRecentTasksWithAssignees(5).catch((error) => {
+            console.error('Unable to load recent dashboard tasks:', error);
+            return [];
+          })
+        : getRecentTasksWithAssigneesByMember(memberId, 5).catch((error) => {
+            console.error('Unable to load recent dashboard tasks:', error);
+            return [];
+          }),
     !hasMember
-      ? { total: 0, done: 0, overdue: 0, dueSoon: 0 }
+      ? Promise.resolve({ total: 0, done: 0, overdue: 0, dueSoon: 0 })
       : isAdmin
-        ? getTaskStats()
-        : getTaskStatsByMember(memberId),
+        ? getTaskStats().catch((error) => {
+            console.error('Unable to load dashboard task stats:', error);
+            return { total: 0, done: 0, overdue: 0, dueSoon: 0 };
+          })
+        : getTaskStatsByMember(memberId).catch((error) => {
+            console.error('Unable to load dashboard task stats:', error);
+            return { total: 0, done: 0, overdue: 0, dueSoon: 0 };
+          }),
     !hasMember
-      ? []
+      ? Promise.resolve([])
       : isAdmin
-        ? getProjects()
-        : getProjectsByMember(memberId),
+        ? getProjects().catch((error) => {
+            console.error('Unable to load dashboard projects:', error);
+            return [];
+          })
+        : getProjectsByMember(memberId).catch((error) => {
+            console.error('Unable to load dashboard projects:', error);
+            return [];
+          }),
   ]);
+
+  const recentTasks = recentTasksResult;
+  const taskStats = taskStatsResult;
+  const projects = projectsResult;
 
   const now = new Date();
   const dateLabel = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });

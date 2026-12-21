@@ -25,9 +25,14 @@ import type { TeamMember } from '../types';
 
 /** The signed-in auth user, or null. One auth round-trip per request. */
 export const getRequestUser = cache(async () => {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  return user;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    return user;
+  } catch (error) {
+    console.error('Unable to verify the Supabase session:', error);
+    return null;
+  }
 });
 
 /** The team_members row for an email. One query per email per request. */
