@@ -28,7 +28,7 @@ export default function ProjectDetailLoading() {
                     <div className={`h-3.5 w-3.5 ${BAR}`} />
                     <div className={`h-3.5 w-24 ${BAR}`} />
                   </div>
-                  <div className={`h-9 rounded-lg ${BAR}`} />
+                  <div className={`h-10 rounded-lg ${BAR}`} />
                 </div>
                 {[0, 1, 2, 3].map((i) => (
                   <div key={i}
