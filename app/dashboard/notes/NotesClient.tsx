@@ -29,6 +29,19 @@ interface NotesClientProps {
 
 type Stage = "idle" | "reading" | "parsing";
 
+function formatStableDate(value: string | null | undefined) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const months = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+
+  return `${months[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
+}
+
 export function NotesClient({ projects, notes }: NotesClientProps) {
   const router = useRouter();
   const slug = useWorkspaceSlug();
@@ -107,135 +120,131 @@ export function NotesClient({ projects, notes }: NotesClientProps) {
   }
 
   return (
-    // The dashboard <main> is overflow-hidden, so each page owns its own scroll
-    // container. Without this the history list is clipped with no way to reach it.
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl px-6 py-8">
-      <header className="mb-8">
-        <h1 className="text-[18px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+    <div className="flex h-full flex-col bg-[var(--bg-page)]">
+      <div className="flex h-16 shrink-0 items-center border-b border-[var(--border-subtle)] px-4 sm:px-8">
+        <h1 className="text-[15px] font-medium text-[var(--text-primary)]">
           Meeting Notes
         </h1>
-        <p className="mt-1 text-[13px] text-[var(--text-muted)]">
-          Upload a transcript and let AI pull out the tasks. You review everything
-          before anything is created.
-        </p>
-      </header>
-
-      {projects.length === 0 ? (
-        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] p-6 text-[13px] text-[var(--text-muted)]">
-          You need a project before notes can become tasks.{" "}
-          <Link href={`/${slug}/projects`} className="text-[var(--accent)] hover:underline">
-            Create one first
-          </Link>
-          .
-        </div>
-      ) : (
-        <>
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
-            className={`rounded-lg border border-dashed p-8 text-center transition-colors duration-150 ${
-              dragging
-                ? "border-[var(--accent)] bg-[var(--tint-accent)]"
-                : "border-[var(--border-default)] bg-[var(--bg-card)]"
-            }`}
-          >
-            {file ? (
-              <div className="flex items-center justify-center gap-3">
-                <FileText size={16} className="text-[var(--accent)]" />
-                <span className="text-[13px] text-[var(--text-primary)]">{file.name}</span>
-                <button
-                  type="button"
-                  onClick={() => setFile(null)}
-                  disabled={busy}
-                  aria-label="Remove file"
-                  className="rounded p-1 text-[var(--text-faint)] transition-colors duration-150 hover:text-[var(--text-primary)] disabled:opacity-50"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            ) : (
-              <>
-                <Upload size={20} className="mx-auto mb-3 text-[var(--text-faint)]" />
-                <p className="text-[13px] text-[var(--text-primary)]">
-                  Drop a transcript here, or{" "}
-                  <button
-                    type="button"
-                    onClick={() => inputRef.current?.click()}
-                    className="text-[var(--accent)] hover:underline"
-                  >
-                    browse
-                  </button>
-                </p>
-                <p className="mt-1 text-[12px] text-[var(--text-faint)]">
-                  .txt, .md or .pdf — up to 10MB
-                </p>
-              </>
-            )}
-            <input
-              ref={inputRef}
-              type="file"
-              accept={ACCEPTED_FILE_TYPES}
-              className="hidden"
-              onChange={(e) => {
-                const picked = e.target.files?.[0];
-                if (picked) selectFile(picked);
-              }}
-            />
-          </div>
-
-          {!file && (
-            <div className="mt-4">
-              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-faint)]">
-                Or paste the notes
-              </label>
-              <textarea
-                value={pasted}
-                onChange={(e) => setPasted(e.target.value)}
-                disabled={busy}
-                rows={8}
-                placeholder="Paste your meeting transcript…"
-                className="w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-3 py-2 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] transition-colors duration-150 focus:border-[var(--border-hover)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
-              />
-            </div>
-          )}
-
-          {error && (
-            <p className="mt-3 text-[13px] text-[var(--priority-urgent)]">{error}</p>
-          )}
-
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={!canSubmit}
-            className="mt-4 inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? (
-              <>
-                <Loader2 size={14} className="animate-spin" />
-                {stage === "reading" ? "Reading file…" : "Finding tasks…"}
-              </>
-            ) : (
-              <>
-                <Sparkles size={14} />
-                Find tasks
-              </>
-            )}
-          </button>
-
-          {stage === "parsing" && (
-            <p className="mt-2 text-[12px] text-[var(--text-faint)]">
-              This takes a few seconds. You can review and edit everything next.
+      </div>
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <header className="mb-6">
+            <p className="max-w-2xl text-[13px] text-[var(--text-muted)]">
+              Upload a transcript and let AI pull out the tasks. You review everything
+              before anything is created.
             </p>
-          )}
-        </>
-      )}
+          </header>
 
-      {notes.length > 0 && <HistoryList notes={notes} slug={slug} />}
+          {projects.length === 0 ? (
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 text-[13px] text-[var(--text-muted)] shadow-[var(--shadow-sm)]">
+              You need a project before notes can become tasks.{" "}
+              <Link href={`/${slug}/projects`} className="text-[var(--accent)] hover:underline">
+                Create one first
+              </Link>
+              .
+            </div>
+          ) : (
+            <>
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={onDrop}
+                className={`rounded-xl border border-dashed p-8 text-center transition-colors duration-150 ${
+                  dragging
+                    ? "border-[var(--accent)] bg-[var(--tint-accent)]"
+                    : "border-[var(--border-default)] bg-[var(--bg-card)] shadow-[var(--shadow-sm)]"
+                }`}
+              >
+                {file ? (
+                  <div className="flex items-center justify-center gap-3">
+                    <FileText size={16} className="text-[var(--accent)]" />
+                    <span className="text-[13px] text-[var(--text-primary)]">{file.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setFile(null)}
+                      disabled={busy}
+                      aria-label="Remove file"
+                      className="rounded p-1 text-[var(--text-faint)] transition-colors duration-150 hover:text-[var(--text-primary)] disabled:opacity-50"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <Upload size={20} className="mx-auto mb-3 text-[var(--text-faint)]" />
+                    <p className="text-[13px] text-[var(--text-primary)]">
+                      Drop a transcript here, or{" "}
+                      <button type="button" onClick={() => inputRef.current?.click()} className="text-[var(--accent)] hover:underline">
+                        browse
+                      </button>
+                    </p>
+                    <p className="mt-1 text-[12px] text-[var(--text-faint)]">
+                      .txt, .md or .pdf — up to 10MB
+                    </p>
+                  </>
+                )}
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept={ACCEPTED_FILE_TYPES}
+                  className="hidden"
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0];
+                    if (picked) selectFile(picked);
+                  }}
+                />
+              </div>
+
+              {!file && (
+                <div className="mt-4">
+                  <label className="mb-2 block text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-subtle)]">
+                    Or paste the notes
+                  </label>
+                  <textarea
+                    value={pasted}
+                    onChange={(e) => setPasted(e.target.value)}
+                    disabled={busy}
+                    rows={8}
+                    placeholder="Paste your meeting transcript…"
+                    className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-input)] px-3 py-3 text-[13px] leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors duration-150 focus:border-[var(--accent-border)] focus:outline-none"
+                  />
+                </div>
+              )}
+
+              {error && <p className="mt-3 text-[13px] text-[var(--priority-urgent)]">{error}</p>}
+
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!canSubmit}
+                className="mt-4 inline-flex h-9 items-center gap-2 rounded-md bg-[var(--accent)] px-3.5 text-[13px] font-medium text-white shadow-[var(--shadow-sm)] transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busy ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    {stage === "reading" ? "Reading file…" : "Finding tasks…"}
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={14} />
+                    Find tasks
+                  </>
+                )}
+              </button>
+
+              {stage === "parsing" && (
+                <p className="mt-2 text-[12px] text-[var(--text-faint)]">
+                  This takes a few seconds. You can review and edit everything next.
+                </p>
+              )}
+            </>
+          )}
+
+          {notes.length > 0 && <HistoryList notes={notes} slug={slug} />}
+        </div>
       </div>
     </div>
   );
@@ -255,19 +264,19 @@ function HistoryList({ notes, slug }: { notes: MeetingNoteListItem[]; slug: stri
 
   return (
     <section className="mt-10">
-      <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)]">
+      <h2 className="mb-3 text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-subtle)]">
         Previous uploads
       </h2>
-      <div className="overflow-hidden rounded-lg border border-[var(--border-default)]">
+      <div className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[var(--shadow-sm)]">
         {notes.map((note) => (
           <div
             key={note.id}
-            className="group flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-2.5 last:border-b-0 hover:bg-[var(--hover-subtle)]"
+            className="group flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5 last:border-b-0 hover:bg-[var(--hover-subtle)]"
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] text-[var(--text-primary)]">{note.title}</p>
               <p className="text-[12px] text-[var(--text-faint)]">
-                {new Date(note.created_at).toLocaleDateString()}
+                {formatStableDate(note.created_at)}
                 {note.status === "converted"
                   ? ` · ${note.task_count} task${note.task_count === 1 ? "" : "s"} in ${note.project_name ?? "a project"}`
                   : " · not used yet"}
