@@ -11,9 +11,7 @@ import {
   Briefcase,
   DollarSign,
   Mail,
-  Building2,
   TrendingUp,
-  TrendingDown,
   Trash2
 } from "lucide-react";
 import { fetchClientsPageAction, deleteClientAction } from "@/app/dashboard/clients/actions";
@@ -199,16 +197,25 @@ export default function ClientsClient({ initialClients, totalClients, projects: 
     <div className="flex flex-col h-full bg-[var(--bg-page)]">
 
       {/* Header toolbar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px] border-b border-[var(--border-subtle)] shrink-0 gap-3">
-        <div className="flex items-center gap-3">
-          <Layers size={16} className="text-[var(--text-faint)]" />
-          <h1 className="text-[15px] font-medium text-[var(--text-primary)]">Clients</h1>
+      <div className="flex items-center justify-between px-4 sm:px-8 min-h-[76px] border-b border-[var(--border-subtle)] shrink-0 gap-4 bg-[var(--bg-sidebar)]">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-10 w-10 rounded-xl bg-[var(--tint-accent)] flex items-center justify-center shrink-0">
+            <Layers size={15} className="text-[var(--accent)]" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">Clients</h1>
+            <p className="hidden sm:block text-[11px] text-[var(--text-faint)] mt-0.5">
+              Manage client records and workspace access
+            </p>
+          </div>
         </div>
         {isAdmin && (
           <button
             onClick={() => setAddOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium
-              bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150"
+            className="shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium
+              bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]
+              transition-colors duration-150"
           >
             <Plus size={14} />
             Add Client
@@ -218,69 +225,77 @@ export default function ClientsClient({ initialClients, totalClients, projects: 
 
       {/* Main content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 sm:p-6">
+        <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
 
           {/* Stats cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Users size={14} className="text-[var(--accent)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Total Clients</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Total Clients</span>
+                <div className="h-8 w-8 rounded-lg bg-[var(--tint-accent)] flex items-center justify-center">
+                  <Users size={14} className="text-[var(--accent)]" />
+                </div>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{total}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{total}</p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp size={14} className="text-[var(--status-done)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Active Clients</span>
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Active Clients</span>
+                <div className="h-8 w-8 rounded-lg bg-[var(--tint-green)] flex items-center justify-center">
+                  <TrendingUp size={14} className="text-[var(--status-done)]" />
+                </div>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{activeClients}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{activeClients}</p>
               <p className="text-[11px] text-[var(--text-faint)] mt-1">{total > 0 ? Math.round((activeClients / total) * 100) : 0}% of total</p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Briefcase size={14} className="text-[var(--accent)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Active Projects</span>
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Active Projects</span>
+                <div className="h-8 w-8 rounded-lg bg-[var(--tint-accent)] flex items-center justify-center">
+                  <Briefcase size={14} className="text-[var(--accent)]" />
+                </div>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{totalActiveProjects}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{totalActiveProjects}</p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <DollarSign size={14} className="text-[var(--priority-high)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Monthly Revenue</span>
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Monthly Revenue</span>
+                <div className="h-8 w-8 rounded-lg bg-[var(--tint-orange)] flex items-center justify-center">
+                  <DollarSign size={14} className="text-[var(--priority-high)]" />
+                </div>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{formatCurrency(totalMonthlyRevenue)}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums truncate">{formatCurrency(totalMonthlyRevenue)}</p>
             </div>
           </div>
 
           {/* Search and Filter */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-6">
-            <div className="flex-1 relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
+          <div className="flex flex-col sm:flex-row gap-3 mb-5 sm:mb-6">
+            <div className="relative flex-1 h-10">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
               <input
                 type="text"
                 placeholder="Search clients by name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-lg
-                  bg-[var(--bg-sidebar)] border border-[var(--border-default)]
+                className="block h-10 w-full pl-10 pr-3 rounded-lg leading-10
+                  bg-[var(--bg-input)] border border-[var(--border-default)]
                   text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)]
                   focus:outline-none focus:border-[var(--accent-border)]
                   transition-colors duration-150"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
               {["all", "active", "paused", "inactive"].map((filterValue) => (
                 <button
                   key={filterValue}
                   onClick={() => setFilter(filterValue as ClientStatus | "all")}
-                  className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors duration-150
+                  className={`h-11 shrink-0 px-3.5 rounded-lg text-[12px] font-medium transition-colors duration-150
                     ${filter === filterValue
-                      ? 'bg-[var(--accent)] text-white'
-                      : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-default)]'}`}
+                      ? 'bg-[var(--accent)] text-white shadow-sm'
+                      : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent hover:border-[var(--border-subtle)]'}`}
                 >
                   {filterValue === "all" ? "All" : filterValue.charAt(0).toUpperCase() + filterValue.slice(1)}
                 </button>
@@ -304,9 +319,9 @@ export default function ClientsClient({ initialClients, totalClients, projects: 
               )}
             </div>
           ) : (
-            <div className="rounded-lg border border-[var(--border-subtle)] overflow-hidden">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[680px]">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
                       <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em]">
@@ -341,12 +356,12 @@ export default function ClientsClient({ initialClients, totalClients, projects: 
                         >
                           <td className="px-3 sm:px-5 py-3.5">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-[var(--tint-accent)]
-                                flex items-center justify-center flex-shrink-0">
-                                <Building2 size={14} className="text-[var(--accent)]" />
+                              <div className="w-9 h-9 rounded-lg border border-[var(--accent-border)] bg-[var(--tint-accent)]
+                                flex items-center justify-center flex-shrink-0 text-[11px] font-semibold text-[var(--accent)]">
+                                {clientInitials(client.name)}
                               </div>
                               <div className="min-w-0">
-                                <span className="text-[13px] text-[var(--text-primary)] block truncate">
+                                <span className="text-[13px] font-medium text-[var(--text-primary)] block truncate">
                                   {client.name}
                                 </span>
                                 {client.email && (

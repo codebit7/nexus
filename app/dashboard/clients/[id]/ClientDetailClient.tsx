@@ -16,7 +16,6 @@ import {
   DollarSign,
   Calendar,
   Mail,
-  Building2,
   FileText,
   CreditCard,
   AlertCircle,
@@ -108,6 +107,10 @@ const INVOICE_STATUS_CONFIG: Record<InvoiceStatus, { label: string; bg: string; 
 
 function getStatusConfig(status: ClientStatus) {
   return CLIENT_STATUS_CONFIG[status] ?? CLIENT_STATUS_CONFIG.inactive;
+}
+
+function clientInitials(name: string): string {
+  return name.split(" ").map((word) => word[0]).slice(0, 2).join("").toUpperCase();
 }
 
 function ClientStatusBadge({ status }: { status: ClientStatus }) {
@@ -292,9 +295,14 @@ export default function ClientDetailClient({
             <ArrowLeft size={16} />
           </a>
           <div className="w-px h-5 bg-[var(--border-subtle)]" />
-          <div className="flex items-center gap-2">
-            <Users size={16} className="text-[var(--accent)]" />
+          <div className="h-8 w-8 rounded-lg bg-[var(--tint-accent)] flex items-center justify-center">
+            <Users size={15} className="text-[var(--accent)]" />
+          </div>
+          <div>
             <h1 className="text-[15px] font-medium text-[var(--text-primary)]">Client Details</h1>
+            <p className="hidden sm:block text-[11px] text-[var(--text-faint)] mt-0.5">
+              Profile, projects, invoices, and portal access
+            </p>
           </div>
         </div>
         
@@ -308,8 +316,8 @@ export default function ClientDetailClient({
           <div className="flex gap-6 items-start">
 
             {/* Left sidebar - Client list */}
-            <aside className="hidden lg:block w-[320px] shrink-0">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden sticky top-6">
+            <aside className="hidden lg:block w-[300px] shrink-0">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden sticky top-6 shadow-[var(--shadow-card)]">
                 <div className="p-4 border-b border-[var(--border-subtle)]">
                   <div className="flex items-center gap-2 mb-3">
                     <Layers size={14} className="text-[var(--accent)]" />
@@ -322,7 +330,7 @@ export default function ClientDetailClient({
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search clients..."
-                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-border)] transition-colors duration-150"
+                      className="w-full h-9 pl-9 pr-3 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-border)] focus:ring-1 focus:ring-[var(--accent-ring)] transition-colors duration-150"
                     />
                   </div>
                 </div>
@@ -353,9 +361,12 @@ export default function ClientDetailClient({
                               : "hover:bg-[var(--hover-default)]",
                           ].join(" ")}
                         >
-                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className="h-7 w-7 shrink-0 rounded-md border border-[var(--accent-border)] bg-[var(--tint-accent)] flex items-center justify-center text-[10px] font-semibold text-[var(--accent)]">
+                              {clientInitials(c.name)}
+                            </span>
                             <span className={[
-                              "text-[13px] font-medium truncate",
+                              "text-[13px] font-medium truncate flex-1",
                               isActive ? "text-[var(--accent)]" : "text-[var(--text-primary)]"
                             ].join(" ")}>
                               {c.name}
@@ -440,22 +451,24 @@ export default function ClientDetailClient({
                 <div className="space-y-6">
                   
                   {/* Client header card */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden shadow-[var(--shadow-card)]">
                     <div className="p-4 sm:p-6">
                       <div className="flex items-start justify-between gap-4 mb-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Building2 size={16} className="text-[var(--accent)]" />
-                            <h1 className="text-xl font-medium text-[var(--text-primary)] truncate">
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <div className="h-11 w-11 shrink-0 rounded-xl border border-[var(--accent-border)] bg-[var(--tint-accent)] flex items-center justify-center text-sm font-semibold text-[var(--accent)]">
+                            {clientInitials(client.name)}
+                          </div>
+                          <div className="min-w-0">
+                            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)] truncate">
                               {client.name}
                             </h1>
+                            {client.email && (
+                              <div className="flex items-center gap-1.5 text-[13px] text-[var(--text-faint)] mt-1 min-w-0">
+                                <Mail size={12} className="shrink-0" />
+                                <span className="truncate">{client.email}</span>
+                              </div>
+                            )}
                           </div>
-                          {client.email && (
-                            <div className="flex items-center gap-1.5 text-[13px] text-[var(--text-faint)]">
-                              <Mail size={12} />
-                              {client.email}
-                            </div>
-                          )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <ClientStatusBadge status={status} />
@@ -524,40 +537,46 @@ export default function ClientDetailClient({
 
                   {/* Stats cards */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Briefcase size={14} className="text-[var(--accent)]" />
-                        <span className="text-[11px] text-[var(--text-faint)]">Active Projects</span>
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4 shadow-[var(--shadow-card)]">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[11px] font-medium text-[var(--text-faint)]">Active Projects</span>
+                        <div className="h-8 w-8 rounded-lg bg-[var(--tint-accent)] flex items-center justify-center">
+                          <Briefcase size={14} className="text-[var(--accent)]" />
+                        </div>
                       </div>
-                      <p className="text-2xl font-medium text-[var(--text-primary)]">
+                      <p className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
                         {projects.filter(p => p.status === "active" || p.status === "in_progress").length}
                       </p>
                       <p className="text-[11px] text-[var(--text-faint)] mt-1">Out of {projects.length} total</p>
                     </div>
                     
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <DollarSign size={14} className="text-[var(--status-done)]" />
-                        <span className="text-[11px] text-[var(--text-faint)]">Total Project Value</span>
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4 shadow-[var(--shadow-card)]">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[11px] font-medium text-[var(--text-faint)]">Total Project Value</span>
+                        <div className="h-8 w-8 rounded-lg bg-[var(--tint-green)] flex items-center justify-center">
+                          <DollarSign size={14} className="text-[var(--status-done)]" />
+                        </div>
                       </div>
-                      <p className="text-2xl font-medium text-[var(--text-primary)]">
+                      <p className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums truncate">
                         {formatCurrency(totalProjectsValue)}
                       </p>
                     </div>
                     
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <CreditCard size={14} className="text-[var(--priority-high)]" />
-                        <span className="text-[11px] text-[var(--text-faint)]">Total Invoices</span>
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4 shadow-[var(--shadow-card)]">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[11px] font-medium text-[var(--text-faint)]">Total Invoices</span>
+                        <div className="h-8 w-8 rounded-lg bg-[var(--tint-orange)] flex items-center justify-center">
+                          <CreditCard size={14} className="text-[var(--priority-high)]" />
+                        </div>
                       </div>
-                      <p className="text-2xl font-medium text-[var(--text-primary)]">
+                      <p className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums truncate">
                         {formatCurrency(totalInvoicesAmount)}
                       </p>
                     </div>
                   </div>
 
                   {/* Projects / Invoices tabs */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden shadow-[var(--shadow-card)]">
                     <div className="flex gap-1 border-b border-[var(--border-subtle)] px-6 pt-3">
                       {(["projects", "invoices"] as const).map((tab) => (
                         <button
@@ -597,7 +616,7 @@ export default function ClientDetailClient({
                               <Link
                                 key={p.id}
                                 href={`/${slug}/projects/${p.id}`}
-                                className="py-3 flex items-center justify-between gap-3 group hover:cursor-pointer"
+                                className="-mx-2 px-2 py-3 flex items-center justify-between gap-3 rounded-lg group hover:bg-[var(--hover-default)] transition-colors"
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-2">
@@ -645,7 +664,7 @@ export default function ClientDetailClient({
                               <Link
                                 key={inv.id}
                                 href={`/${slug}/invoices/${inv.id}`}
-                                className="py-3 flex items-center justify-between gap-3 group hover:cursor-pointer"
+                                className="-mx-2 px-2 py-3 flex items-center justify-between gap-3 rounded-lg group hover:bg-[var(--hover-default)] transition-colors"
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-2">
@@ -678,7 +697,7 @@ export default function ClientDetailClient({
                   </div>
 
                   {/* Portal access */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-6">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4 sm:p-6 shadow-[var(--shadow-card)]">
                     <h2 className="text-sm font-medium text-[var(--text-primary)] mb-4">Portal Access</h2>
                     
                     {newPlainPassword ? (
