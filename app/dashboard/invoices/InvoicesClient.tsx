@@ -33,23 +33,23 @@ const PAGE_SIZE = 5;
 const STATUS_CONFIG: Record<string, { label: string; bg: string; text: string; dot: string; icon: any }> = {
   paid: {
     label: "Paid",
-    bg: 'rgba(38,201,127,0.12)',
-    text: '#26c97f',
-    dot: '#26c97f',
+    bg: 'var(--tint-green)',
+    text: 'var(--status-done)',
+    dot: 'var(--status-done)',
     icon: CheckCircle
   },
   pending: {
     label: "Pending",
-    bg: 'rgba(231,157,19,0.12)',
-    text: '#e79d13',
-    dot: '#e79d13',
+    bg: 'var(--tint-orange)',
+    text: 'var(--priority-high)',
+    dot: 'var(--priority-high)',
     icon: Clock
   },
   overdue: {
     label: "Overdue",
-    bg: 'rgba(229,72,77,0.12)',
-    text: '#e5484d',
-    dot: '#e5484d',
+    bg: 'var(--tint-red)',
+    text: 'var(--priority-urgent)',
+    dot: 'var(--priority-urgent)',
     icon: AlertCircle
   },
 };
@@ -165,7 +165,7 @@ export default function InvoicesClient({ initialInvoices, totalInvoices, clients
     <div className="flex flex-col h-full bg-[var(--bg-page)]">
 
       {/* Header toolbar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px] border-b border-[var(--border-subtle)] shrink-0 gap-3">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3">
           <Layers size={16} className="text-[var(--text-faint)]" />
           <h1 className="text-[15px] font-medium text-[var(--text-primary)]">Invoices</h1>
@@ -184,47 +184,47 @@ export default function InvoicesClient({ initialInvoices, totalInvoices, clients
 
       {/* Main content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 sm:p-6">
+        <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
 
           {/* Stats cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center gap-2.5 mb-4">
                 <Receipt size={14} className="text-[var(--accent)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Total Invoices</span>
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Total Invoices</span>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{total}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{total}</p>
               <p className="text-[11px] text-[var(--text-faint)] mt-1">{formatCurrency(totalAmount)} total</p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center gap-2.5 mb-4">
                 <CheckCircle size={14} className="text-[var(--status-done)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Paid</span>
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Paid</span>
               </div>
-              <p className="text-[24px] font-medium text-[var(--status-done)]">{paidCount}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--status-done)] tabular-nums">{paidCount}</p>
               <p className="text-[11px] text-[var(--text-faint)] mt-1">{formatCurrency(paidAmount)} collected</p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center gap-2.5 mb-4">
                 <Clock size={14} className="text-[var(--priority-high)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Pending</span>
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Pending</span>
               </div>
-              <p className="text-[24px] font-medium text-[var(--priority-high)]">{invoices.filter(i => i.status === "pending").length}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--priority-high)] tabular-nums">{invoices.filter(i => i.status === "pending").length}</p>
               <p className="text-[11px] text-[var(--text-faint)] mt-1">{formatCurrency(pendingAmount)} outstanding</p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center gap-2.5 mb-4">
                 <TrendingUp size={14} className="text-[var(--accent)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Collection Rate</span>
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Collection Rate</span>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{collectionRate}%</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{collectionRate}%</p>
               <div className="mt-2 h-1 rounded-full bg-[var(--border-subtle)] overflow-hidden">
                 <div
                   className="h-full rounded-full"
-                  style={{ width: `${collectionRate}%`, background: '#5e6ad2', transition: 'width 300ms ease-out' }}
+                  style={{ width: `${collectionRate}%`, background: "var(--accent)", transition: 'width 300ms ease-out' }}
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ export default function InvoicesClient({ initialInvoices, totalInvoices, clients
 
           {/* Warning for overdue invoices */}
           {overdueCount > 0 && (
-            <div className="mb-6 rounded-lg bg-[var(--tint-red)] border border-[var(--tint-red-border)] p-3">
+            <div className="mb-5 sm:mb-6 rounded-xl bg-[var(--tint-red)] border border-[var(--tint-red-border)] p-3">
               <div className="flex items-center gap-2">
                 <AlertCircle size={14} className="text-[var(--priority-urgent)]" />
                 <span className="text-[12px] text-[var(--priority-urgent)]">
@@ -243,30 +243,30 @@ export default function InvoicesClient({ initialInvoices, totalInvoices, clients
           )}
 
           {/* Search and Filter */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-6">
-            <div className="flex-1 relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
+          <div className="flex flex-col sm:flex-row gap-3 mb-5 sm:mb-6">
+            <div className="relative flex-1 h-10">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
               <input
                 type="text"
                 placeholder="Search by invoice number or client..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-lg
-                  bg-[var(--bg-sidebar)] border border-[var(--border-default)]
+                className="block h-10 w-full pl-10 pr-3 rounded-lg leading-10
+                  bg-[var(--bg-input)] border border-[var(--border-default)]
                   text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)]
                   focus:outline-none focus:border-[var(--accent-border)]
                   transition-colors duration-150"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
               {["all", "pending", "paid", "overdue"].map((filterValue) => (
                 <button
                   key={filterValue}
                   onClick={() => setFilter(filterValue as InvoiceStatus | "all")}
-                  className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors duration-150
+                  className={`h-11 shrink-0 px-3.5 rounded-lg text-[12px] font-medium transition-colors duration-150
                     ${filter === filterValue
                       ? 'bg-[var(--accent)] text-white'
-                      : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-default)]'}`}
+                      : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent hover:border-[var(--border-subtle)]'}`}
                 >
                   {filterValue === "all" ? "All" : filterValue.charAt(0).toUpperCase() + filterValue.slice(1)}
                 </button>
@@ -290,9 +290,9 @@ export default function InvoicesClient({ initialInvoices, totalInvoices, clients
               )}
             </div>
           ) : (
-            <div className="rounded-lg border border-[var(--border-subtle)] overflow-hidden">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[680px]">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
                       <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em]">

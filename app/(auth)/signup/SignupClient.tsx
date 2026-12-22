@@ -15,8 +15,7 @@ function SubmitButton({ label, pendingLabel, disabled }: { label: string; pendin
       type="submit"
       disabled={isDisabled}
       className="w-full inline-flex items-center justify-center gap-2
-        rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99]
-        px-4 py-2.5 text-[13px] font-medium text-white
+        h-11 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-4 text-[13px] font-medium text-white shadow-[var(--shadow-sm)]
         transition-colors duration-150
         focus-visible:outline-none focus-visible:ring-2
         focus-visible:ring-[var(--accent-ring)]
@@ -55,10 +54,9 @@ function generateSlug(name: string): string {
 
 const initialState: SignupState = { error: null, fieldErrors: {} };
 
-const INPUT_CLASS = `w-full pl-9 pr-3 py-2.5 rounded-md
-  bg-[var(--bg-card)] border border-[var(--border-default)]
-  text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-fainter)]
-  focus:outline-none focus:border-[var(--border-hover)]
+const INPUT_CLASS = `w-full h-11 pl-10 pr-3 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)]
+  text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-faint)]
+  focus:outline-none focus:border-[var(--accent-border)]
   focus:ring-1 focus:ring-[var(--accent-ring)]
   transition-colors duration-150`;
 
@@ -155,7 +153,7 @@ export default function SignupClient() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg-page)] flex items-center justify-center px-4 py-10 overflow-hidden">
+    <div className="relative min-h-screen bg-[var(--bg-page)] flex items-start sm:items-center justify-center px-4 pt-16 pb-10 sm:py-10 overflow-x-hidden">
 
       <Link href="/"
         className="group absolute top-3 left-3 sm:top-6 sm:left-6 z-10
@@ -191,7 +189,7 @@ export default function SignupClient() {
         </div>
 
         {/* Card */}
-        <div className="bg-[var(--bg-sidebar)] border border-[var(--border-default)]
+        <div className="bg-[var(--bg-card)] border border-[var(--border-default)]
           rounded-xl p-6 sm:p-8 shadow-[var(--shadow-lg)]">
 
           {step !== 'success' && <StepIndicator current={step} />}
@@ -199,7 +197,7 @@ export default function SignupClient() {
           {/* STEP 1 — Account */}
           {step === 1 && (
             <>
-              <h1 className="text-[20px] font-medium text-[var(--text-primary)] tracking-[-0.02em]">
+              <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
                 Create your account
               </h1>
               <p className="mt-1.5 text-[13px] text-[var(--text-muted)]">
@@ -287,8 +285,7 @@ export default function SignupClient() {
                   type="submit"
                   disabled={!email.trim() || !password || !confirmPassword}
                   className="mt-2 w-full inline-flex items-center justify-center gap-2
-                    rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99]
-                    px-4 py-2.5 text-[13px] font-medium text-white
+                    h-11 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-4 text-[13px] font-medium text-white shadow-[var(--shadow-sm)]
                     transition-colors duration-150
                     focus-visible:outline-none focus-visible:ring-2
                     focus-visible:ring-[var(--accent-ring)]
@@ -304,7 +301,7 @@ export default function SignupClient() {
           {/* STEP 2 — Workspace */}
           {step === 2 && (
             <>
-              <h1 className="text-[20px] font-medium text-[var(--text-primary)] tracking-[-0.02em]">
+              <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
                 Set up your workspace
               </h1>
               <p className="mt-1.5 text-[13px] text-[var(--text-muted)]">
@@ -442,7 +439,7 @@ export default function SignupClient() {
                 bg-[var(--tint-green)] border border-[var(--tint-green-border)] mb-5">
                 <Mail size={20} className="text-[var(--status-done)]" />
               </div>
-              <h1 className="text-[20px] font-medium text-[var(--text-primary)] tracking-[-0.02em] mb-2">
+              <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-[-0.025em] mb-2">
                 Check your email
               </h1>
               <p className="text-[13px] text-[var(--text-muted)] leading-[1.6] mb-5">
@@ -450,15 +447,14 @@ export default function SignupClient() {
                 <span className="text-[var(--text-primary)] font-medium">{state.email}</span>.
                 Click it to activate your workspace.
               </p>
-              <div className="rounded-md bg-[var(--bg-card)] border border-[var(--border-subtle)] p-3 mb-6">
+              <div className="rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)] p-3 mb-6">
                 <p className="text-[12px] text-[var(--text-subtle)] leading-[1.6]">
                   Can&apos;t find it? Check your spam folder. The link expires in 24 hours.
                 </p>
               </div>
               <Link href="/login"
                 className="inline-flex w-full items-center justify-center gap-2
-                  rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99]
-                  px-4 py-2.5 text-[13px] font-medium text-white
+                  h-11 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-4 text-[13px] font-medium text-white shadow-[var(--shadow-sm)]
                   transition-colors duration-150">
                 Go to sign in
                 <ArrowRight size={14} />

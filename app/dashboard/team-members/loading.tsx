@@ -4,7 +4,7 @@ export default function TeamMembersLoading() {
     <div className="flex flex-col h-full bg-[var(--bg-page)] animate-pulse">
 
       {/* Header toolbar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px]
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16
         border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3">
           <div className={`h-4 w-4 ${BAR}`} />
@@ -16,13 +16,13 @@ export default function TeamMembersLoading() {
 
       {/* Main content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 sm:p-6">
+        <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
 
           {/* Stats cards — grid-cols-1 sm:grid-cols-3 (3 cards) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 mb-5 sm:mb-6">
             {[0, 1, 2].map((i) => (
               <div key={i}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
+                className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)]">
                 <div className="flex items-center gap-2 mb-3">
                   <div className={`h-3.5 w-3.5 ${BAR}`} />
                   <div className={`h-3 w-24 ${BAR}`} />
@@ -34,11 +34,11 @@ export default function TeamMembersLoading() {
 
           {/* Search bar */}
           <div className="mb-6">
-            <div className={`h-9 w-full rounded-lg ${BAR}`} />
+            <div className={`h-10 w-full rounded-lg ${BAR}`} />
           </div>
 
           {/* Table */}
-          <div className="rounded-lg border border-[var(--border-subtle)] overflow-hidden">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
             {/* Header row */}
             <div className="flex items-center gap-4 bg-[var(--bg-sidebar)] border-b border-[var(--border-subtle)]
               px-5 py-3">
