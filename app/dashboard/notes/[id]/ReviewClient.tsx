@@ -24,7 +24,7 @@ const PRIORITIES: Priority[] = ["urgent", "high", "normal", "low"];
 // A native <select> here rendered the OS dropdown, which ignores the dark theme.
 const SELECT_TRIGGER = `h-9 w-[200px] rounded-md border border-[var(--border-default)] bg-[var(--bg-input)]
   text-[13px] text-[var(--text-primary)]
-  focus:ring-1 focus:ring-[var(--accent-ring)] focus:border-[var(--accent-border)]
+  focus:outline-none focus:ring-0 focus:border-[var(--accent-border)]
   data-[placeholder]:text-[var(--text-faint)]`;
 const SELECT_CONTENT =
   "bg-[var(--bg-sidebar)] border-[var(--border-default)] text-[var(--text-primary)]";
@@ -88,10 +88,13 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
   // nothing left to review.
   if (note.status === "converted" || note.purged || note.tasks.length === 0) {
     return (
-      <div className="h-full overflow-y-auto">
-        <div className="mx-auto max-w-3xl px-6 py-8">
-        <BackLink slug={slug} />
-        <div className="mt-6 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] p-6">
+      <div className="flex h-full flex-col bg-[var(--bg-page)]">
+        <div className="flex h-16 shrink-0 items-center border-b border-[var(--border-subtle)] px-4 sm:px-8">
+          <BackLink slug={slug} />
+        </div>
+        <div className="h-full overflow-y-auto">
+          <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-sm)]">
           {note.status === "converted" ? (
             <>
               <CheckCircle2 size={18} className="mb-3 text-[var(--status-done)]" />
@@ -117,34 +120,34 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
           </div>
         </div>
       </div>
+      </div>
     );
   }
 
   return (
-    // The dashboard <main> is overflow-hidden, so each page owns its own scroll
-    // container. Without this the list is simply clipped with no way to reach
-    // the create button.
-    <div className="h-full overflow-y-auto">
-      {/* pb-12: the action bar sat flush against the bottom edge, so the project
-          dropdown had nothing under it to breathe into. */}
-      <div className="mx-auto max-w-4xl px-6 pt-8 pb-12">
-      <BackLink slug={slug} />
-
-      <header className="mt-4 mb-6">
-        <h1 className="text-[18px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+    <div className="flex h-full flex-col bg-[var(--bg-page)]">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-[var(--border-subtle)] px-4 sm:px-8">
+        <BackLink slug={slug} />
+        <div className="h-5 w-px bg-[var(--border-subtle)]" />
+        <h1 className="text-[15px] font-medium text-[var(--text-primary)]">Review tasks</h1>
+      </div>
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto max-w-[1440px] px-4 py-6 pb-12 sm:px-6 sm:py-8 lg:px-8">
+      <header className="mb-6">
+        <h2 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[24px]">
           {note.title}
-        </h1>
-        <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+        </h2>
+        <p className="mt-2 text-[13px] text-[var(--text-muted)]">
           {rows.length} task{rows.length === 1 ? "" : "s"} found. Edit anything, untick
           what you do not want, then create them.
         </p>
       </header>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {rows.map((row, index) => (
           <div
             key={index}
-            className={`rounded-lg border p-3 transition-colors duration-150 ${
+            className={`rounded-xl border p-4 shadow-[var(--shadow-sm)] transition-colors duration-150 ${
               row.selected
                 ? "border-[var(--border-default)] bg-[var(--bg-card)]"
                 : "border-[var(--border-subtle)] bg-transparent opacity-55"
@@ -164,7 +167,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
                   value={row.title}
                   onChange={(e) => update(index, { title: e.target.value })}
                   aria-label="Task title"
-                  className="w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-subtle)] focus:border-[var(--border-hover)] focus:bg-[var(--bg-input)] focus:outline-none"
+                  className="w-full h-9 rounded-md border border-transparent bg-transparent px-2 text-[14px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-subtle)] focus:border-[var(--border-hover)] focus:bg-[var(--bg-input)] focus:outline-none"
                 />
 
                 <textarea
@@ -173,7 +176,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
                   rows={2}
                   aria-label="Task description"
                   placeholder="No description"
-                  className="w-full resize-y rounded-md border border-transparent bg-transparent px-2 py-1 text-[12px] leading-[1.6] text-[var(--text-muted)] placeholder:text-[var(--text-disabled)] transition-colors duration-150 hover:border-[var(--border-subtle)] focus:border-[var(--border-hover)] focus:bg-[var(--bg-input)] focus:outline-none"
+                  className="w-full resize-y rounded-md border border-transparent bg-transparent px-2 py-2 text-[13px] leading-[1.6] text-[var(--text-muted)] placeholder:text-[var(--text-faint)] transition-colors duration-150 hover:border-[var(--border-subtle)] focus:border-[var(--border-hover)] focus:bg-[var(--bg-input)] focus:outline-none"
                 />
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -185,7 +188,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
                     onChange={(e) => update(index, { priority: e.target.value as Priority })}
                     aria-label="Priority"
                     autoComplete="off"
-                    className="rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-2 py-1 text-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
+                    className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-2 text-[12px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-border)]"
                   >
                     {PRIORITIES.map((p) => (
                       <option key={p} value={p}>
@@ -200,7 +203,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
                     onChange={(e) => update(index, { due_date: e.target.value || null })}
                     aria-label="Due date"
                     autoComplete="off"
-                    className="rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-2 py-1 text-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
+                    className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-2 text-[12px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-border)]"
                   />
 
                   <select
@@ -208,7 +211,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
                     onChange={(e) => update(index, { assignee_id: e.target.value || null })}
                     aria-label="Assignee"
                     autoComplete="off"
-                    className="rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-2 py-1 text-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
+                    className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-2 text-[12px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-border)]"
                   >
                     <option value="">Unassigned</option>
                     {teamMembers.map((m) => (
@@ -234,7 +237,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
 
       {error && <p className="mt-4 text-[13px] text-[var(--priority-urgent)]">{error}</p>}
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-default)] pt-5">
         <Select value={projectId} onValueChange={setProjectId}>
           <SelectTrigger className={SELECT_TRIGGER} aria-label="Project">
             <SelectValue placeholder="Select project" />
@@ -252,7 +255,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
           type="button"
           onClick={handleCreate}
           disabled={saving || selectedCount === 0 || !projectId}
-          className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-9 items-center gap-2 rounded-md bg-[var(--accent)] px-3.5 text-[13px] font-medium text-white shadow-[var(--shadow-sm)] transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
           Create {selectedCount} task{selectedCount === 1 ? "" : "s"}
@@ -264,6 +267,7 @@ export function ReviewClient({ note, projects, teamMembers }: ReviewClientProps)
         </div>
       </div>
     </div>
+    </div>
   );
 }
 
@@ -271,7 +275,7 @@ function BackLink({ slug }: { slug: string }) {
   return (
     <Link
       href={`/${slug}/notes`}
-      className="inline-flex items-center gap-1.5 text-[13px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+      className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[12px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--hover-default)] hover:text-[var(--text-primary)]"
     >
       <ArrowLeft size={14} />
       Meeting notes

@@ -1,8 +1,14 @@
 export default function ReviewMeetingNotesLoading() {
   const BAR = "bg-[var(--border-subtle)] rounded";
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-4xl animate-pulse px-6 py-8">
+    <div className="flex h-full flex-col bg-[var(--bg-page)] animate-pulse">
+      <div className="flex h-16 shrink-0 items-center border-b border-[var(--border-subtle)] px-4 sm:px-8">
+        <div className={`h-3 w-28 ${BAR}`} />
+        <div className="mx-3 h-5 w-px bg-[var(--border-subtle)]" />
+        <div className={`h-4 w-24 ${BAR}`} />
+      </div>
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Back link */}
         <div className={`h-3 w-28 ${BAR}`} />
 
@@ -15,7 +21,7 @@ export default function ReviewMeetingNotesLoading() {
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] p-3"
+              className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-4 shadow-[var(--shadow-sm)]"
             >
               <div className="flex items-start gap-3">
                 <div className={`mt-1 h-4 w-4 shrink-0 ${BAR}`} />
@@ -43,6 +49,7 @@ export default function ReviewMeetingNotesLoading() {
           <div className={`h-9 w-36 rounded-md ${BAR}`} />
         </div>
       </div>
+    </div>
     </div>
   );
 }

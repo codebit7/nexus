@@ -415,7 +415,7 @@ export default function InvoiceDetailClient({
     <div className="flex flex-col h-full bg-[var(--bg-page)]">
       
       {/* Header toolbar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px] border-b border-[var(--border-subtle)] shrink-0 gap-3">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3">
           {/* Native anchor — sidebar's replaceState() breaks Next.js client nav.
               See TaskDetailClient back button for details. */}
@@ -436,14 +436,14 @@ export default function InvoiceDetailClient({
 
       {/* Main content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 sm:p-6">
+        <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
           
           {/* Invoice sidebar and content - 2 column layout */}
           <div className="flex gap-6 items-start">
             
             {/* Left sidebar - Invoice list */}
             <aside className="hidden lg:block w-[320px] shrink-0">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden sticky top-6">
+              <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[var(--shadow-sm)] overflow-hidden sticky top-6">
                 <div className="p-4 border-b border-[var(--border-subtle)]">
                   <div className="flex items-center gap-2 mb-3">
                     <Layers size={14} className="text-[var(--accent)]" />
@@ -548,7 +548,7 @@ export default function InvoiceDetailClient({
             <div className="flex-1 min-w-0">
               {loading ? (
                 <div className="space-y-6 animate-pulse">
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[var(--shadow-sm)] overflow-hidden">
                     <div className="p-4 sm:p-6">
                       <div className="h-8 w-64 bg-[var(--hover-default)] rounded mb-3" />
                       <div className="h-4 w-32 bg-[var(--hover-default)] rounded" />
@@ -562,7 +562,7 @@ export default function InvoiceDetailClient({
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-6">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[var(--shadow-sm)] p-6">
                     <div className="flex flex-col items-center gap-4 py-8">
                       <div className="h-14 w-14 rounded-full bg-[var(--hover-default)]" />
                       <div className="h-4 w-40 bg-[var(--hover-default)] rounded" />
@@ -578,7 +578,7 @@ export default function InvoiceDetailClient({
                 <div className="space-y-6">
                   
                   {/* Invoice header card */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[var(--shadow-sm)] overflow-hidden">
                     <div className="p-4 sm:p-6">
                       <div className="flex items-start justify-between gap-4 mb-4">
                         <div className="flex-1 min-w-0">
@@ -713,7 +713,7 @@ export default function InvoiceDetailClient({
 
                   {/* PDF section */}
                   {invoice.pdf_url && showPdf && (
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+                    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[var(--shadow-sm)] overflow-hidden">
                       <iframe src={`${invoice.pdf_url}?t=${pdfCacheBust}#toolbar=0`} className="h-[360px] sm:h-[500px] w-full" title={`Invoice ${invoice.invoice_number}`} />
                     </div>
                   )}

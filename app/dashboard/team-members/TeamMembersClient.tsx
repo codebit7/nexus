@@ -225,8 +225,7 @@ function ProjectPills({ member }: { member: TeamMemberWithProjects }) {
       ))}
       {extra > 0 && (
         <span
-          className="inline-block rounded-md px-2 py-1 text-[11px] font-medium"
-          style={{ background: 'rgba(94,106,210,0.12)', color: '#5e6ad2' }}
+          className="inline-block rounded-md bg-[var(--tint-accent-strong)] px-2 py-1 text-[11px] font-medium text-[var(--accent)]"
         >
           +{extra}
         </span>
@@ -243,8 +242,7 @@ function RoleBadge({ userRole, isOwner }: { userRole: string | null; isOwner?: b
     <div className="flex items-center gap-1.5">
       {isAdmin ? (
         <span
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium"
-          style={{ background: 'rgba(94,106,210,0.12)', color: '#5e6ad2' }}
+          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--tint-accent-strong)] px-2 py-1 text-[11px] font-medium text-[var(--accent)]"
         >
           <ShieldCheck className="h-3 w-3" />
           Admin
@@ -725,7 +723,7 @@ export default function TeamMembersClient({
       <ToastContainer toasts={toasts} onDismiss={dismiss} />
 
       {/* Header toolbar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 h-[60px] border-b border-[var(--border-subtle)] shrink-0 gap-3">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-[var(--border-subtle)] shrink-0 gap-3">
         <div className="flex items-center gap-3">
           <Layers size={16} className="text-[var(--text-faint)]" />
           <h1 className="text-[15px] font-medium text-[var(--text-primary)]">Team Members</h1>
@@ -744,46 +742,46 @@ export default function TeamMembersClient({
 
       {/* Main content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 sm:p-6">
+        <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
           
           {/* Stats cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 mb-5 sm:mb-6">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center gap-2.5 mb-4">
                 <Users size={14} className="text-[var(--accent)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Total Members</span>
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Total Members</span>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{total}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{total}</p>
             </div>
             
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center gap-2.5 mb-4">
                 <ShieldCheck size={14} className="text-[var(--status-done)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Admins</span>
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Admins</span>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{adminCount}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{adminCount}</p>
             </div>
             
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
-              <div className="flex items-center gap-2 mb-2">
+            <div className="min-h-[148px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-sm)] transition-colors duration-200">
+              <div className="flex items-center gap-2.5 mb-4">
                 <User size={14} className="text-[var(--priority-high)]" />
-                <span className="text-[11px] text-[var(--text-faint)]">Members</span>
+                <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.08em]">Members</span>
               </div>
-              <p className="text-[24px] font-medium text-[var(--text-primary)]">{total - adminCount}</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{total - adminCount}</p>
             </div>
           </div>
 
           {/* Search bar */}
-          <div className="mb-6">
-            <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
+          <div className="mb-5 sm:mb-6">
+            <div className="relative h-10">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
               <input
                 type="text"
                 placeholder="Search team members..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-lg
-                  bg-[var(--bg-sidebar)] border border-[var(--border-default)]
+                className="block h-10 w-full pl-10 pr-3 rounded-lg leading-10
+                  bg-[var(--bg-input)] border border-[var(--border-default)]
                   text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)]
                   focus:outline-none focus:border-[var(--accent-border)]
                   transition-colors duration-150"
@@ -793,7 +791,7 @@ export default function TeamMembersClient({
 
           {/* Members Table */}
           {filteredMembers.length === 0 && !loading ? (
-            <div className="text-center py-12">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] py-12 text-center shadow-[var(--shadow-sm)]">
               <p className="text-[13px] text-[var(--text-muted)] mb-2">
                 {searchQuery ? "No members found" : "No team members yet"}
               </p>
@@ -807,9 +805,9 @@ export default function TeamMembersClient({
               )}
             </div>
           ) : (
-            <div className="rounded-lg border border-[var(--border-subtle)] overflow-hidden">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] overflow-hidden shadow-[var(--shadow-sm)]">
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[680px]">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
                       <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-medium text-[var(--text-faint)] uppercase tracking-[0.06em]">
@@ -834,7 +832,7 @@ export default function TeamMembersClient({
                       <tr
                         key={member.id}
                         className="group border-b border-[var(--border-subtle)] last:border-0
-                          hover:bg-[var(--bg-elevated)] transition-colors duration-[120ms]"
+                          hover:bg-[var(--hover-subtle)] transition-colors duration-[120ms]"
                       >
                         <td className="px-3 sm:px-5 py-3.5">
                           <div className="flex items-center gap-3">
@@ -916,7 +914,7 @@ export default function TeamMembersClient({
 
       {/* Modals */}
       <AddMemberModal
-        key={addKey}
+        key={`add-${addKey}`}
         open={addOpen}
         projects={projects}
         onClose={() => setAddOpen(false)}
@@ -924,7 +922,7 @@ export default function TeamMembersClient({
       />
 
       <EditMemberModal
-        key={editKey}
+        key={`edit-${editKey}`}
         open={!!editMember}
         member={editMember}
         projects={projects}
@@ -934,7 +932,7 @@ export default function TeamMembersClient({
       />
 
       <DeleteMemberModal
-        key={deleteKey}
+        key={`delete-${deleteKey}`}
         open={!!deleteMember}
         member={deleteMember}
         onClose={() => setDeleteMember(null)}

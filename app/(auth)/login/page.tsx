@@ -16,8 +16,7 @@ function SubmitButton({ disabled }: { disabled?: boolean }) {
       type="submit"
       disabled={isDisabled}
       className="mt-2 w-full inline-flex items-center justify-center gap-2
-        rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99]
-        px-4 py-2.5 text-[13px] font-medium text-white
+        h-11 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-4 text-[13px] font-medium text-white shadow-[var(--shadow-sm)]
         transition-colors duration-150
         focus-visible:outline-none focus-visible:ring-2
         focus-visible:ring-[var(--accent-ring)]
@@ -76,7 +75,7 @@ function LoginContent() {
   const authError = errorParam === 'auth_callback_failed' && !isLinkExpired;
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg-page)] flex items-center justify-center px-4 py-10 overflow-hidden">
+    <div className="relative min-h-screen bg-[var(--bg-page)] flex items-start sm:items-center justify-center px-4 pt-16 pb-10 sm:py-10 overflow-x-hidden">
 
       <Link href="/"
         className="group absolute top-3 left-3 sm:top-6 sm:left-6 z-10
@@ -100,7 +99,7 @@ function LoginContent() {
         }}
       />
 
-      <div className="relative w-full max-w-[420px]">
+      <div className="relative w-full max-w-[440px]">
 
         {/* Logo + wordmark */}
         <div className="flex items-center justify-center gap-2.5 mb-10">
@@ -112,10 +111,10 @@ function LoginContent() {
         </div>
 
         {/* Card */}
-        <div className="bg-[var(--bg-sidebar)] border border-[var(--border-default)]
+        <div className="bg-[var(--bg-card)] border border-[var(--border-default)]
           rounded-xl p-6 sm:p-8 shadow-[var(--shadow-lg)]">
 
-          <h1 className="text-[20px] font-medium text-[var(--text-primary)] tracking-[-0.02em]">
+          <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
             Welcome back
           </h1>
           <p className="mt-1.5 text-[13px] text-[var(--text-muted)]">
@@ -125,7 +124,7 @@ function LoginContent() {
           {/* Banners */}
           <div className="mt-6 space-y-2.5">
             {verifyEmail && (
-              <div className="rounded-md px-3 py-2.5 text-[13px] text-[var(--status-done)]
+              <div className="rounded-lg px-3 py-2.5 text-[13px] text-[var(--status-done)]
                 bg-[var(--tint-green)] border border-[var(--tint-green-border)]
                 flex items-start gap-2">
                 <Mail size={14} className="mt-0.5 flex-shrink-0" />
@@ -133,13 +132,13 @@ function LoginContent() {
               </div>
             )}
             {authError && (
-              <div className="rounded-md px-3 py-2.5 text-[13px] text-[var(--priority-urgent)]
+              <div className="rounded-lg px-3 py-2.5 text-[13px] text-[var(--priority-urgent)]
                 bg-[var(--tint-red)] border border-[var(--tint-red-border)]">
                 Email verification failed. Please try again.
               </div>
             )}
             {isLinkExpired && (
-              <div className="rounded-md px-3 py-2.5 text-[13px] text-[var(--priority-urgent)]
+              <div className="rounded-lg px-3 py-2.5 text-[13px] text-[var(--priority-urgent)]
                 bg-[var(--tint-red)] border border-[var(--tint-red-border)]">
                 Your password reset link has expired.{' '}
                 <Link href="/forgot-password" className="underline underline-offset-2 hover:text-[var(--text-primary)] transition-colors duration-150">
@@ -148,7 +147,7 @@ function LoginContent() {
               </div>
             )}
             {state?.error && (
-              <div className="rounded-md px-3 py-2.5 text-[13px] text-[var(--priority-urgent)]
+              <div className="rounded-lg px-3 py-2.5 text-[13px] text-[var(--priority-urgent)]
                 bg-[var(--tint-red)] border border-[var(--tint-red-border)]">
                 {state.error}
               </div>
@@ -171,10 +170,9 @@ function LoginContent() {
                   placeholder="alex@acme.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-md
-                    bg-[var(--bg-card)] border border-[var(--border-default)]
-                    text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-fainter)]
-                    focus:outline-none focus:border-[var(--border-hover)]
+                  className="w-full h-11 pl-10 pr-3 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)]
+                    text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-faint)]
+                    focus:outline-none focus:border-[var(--accent-border)]
                     focus:ring-1 focus:ring-[var(--accent-ring)]
                     transition-colors duration-150"
                 />
@@ -202,10 +200,9 @@ function LoginContent() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-10 py-2.5 rounded-md
-                    bg-[var(--bg-card)] border border-[var(--border-default)]
-                    text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-fainter)]
-                    focus:outline-none focus:border-[var(--border-hover)]
+                  className="w-full h-11 pl-10 pr-10 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)]
+                    text-[var(--text-primary)] text-[13px] placeholder:text-[var(--text-faint)]
+                    focus:outline-none focus:border-[var(--accent-border)]
                     focus:ring-1 focus:ring-[var(--accent-ring)]
                     transition-colors duration-150"
                 />
