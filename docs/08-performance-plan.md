@@ -1,4 +1,6 @@
-# Plan — make nexus-app feel as fast as Xale
+# Historical performance proposal — make Nexus feel faster
+
+> **Status: historical proposal, not verified current state.** Recommendations and diagnoses below were written against an earlier version. Recheck current source and measure behavior before implementing or treating any claim as current.
 
 Written after reading Xale's candidate and recruiter pages. Facts below are from
 that code, not assumptions.

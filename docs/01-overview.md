@@ -1,102 +1,33 @@
-# 01 — Project Overview
+# 01 — Project overview
 
-## What it is
+Nexus is a multi-tenant project management app for teams and their clients. A team works in an organisation workspace addressed by `/{slug}`; clients have a separate portal at `/portal`.
 
-Nexus is a **multi-tenant project management tool with a built-in client portal**.
-It replaces two tools at once: a task tracker (ClickUp / Linear) for the internal
-team, and a client-facing portal (GetOrchestra) for the people paying for the work.
+## Current functionality
 
-One company signs up → gets a **workspace** (an `organisations` row) → invites team
-members → adds clients, projects, tasks, and invoices. Every row in every table
-carries an `org_id`, so no workspace can ever see another workspace's data.
+- Workspace dashboard, projects and project boards, tasks, comments, attachments, task statuses, and tags.
+- Client records and a client portal for assigned project tasks, comments, invoices, and files.
+- Team membership, project assignments, workspace settings, and owner/admin controls.
+- Invoice records and PDF generation.
+- Meeting Notes: submit pasted or uploaded meeting content, extract candidate tasks with Gemini, save a reviewable draft, and review it before creating tasks.
+- Email/password authentication, verification and password reset through Supabase Auth; portal clients use a separate password flow.
 
-## Two kinds of user
+## Tenancy and roles
 
-| User type | How they log in | What they see | Session |
-|---|---|---|---|
-| **Team member** | Supabase Auth (email + password) | The full workspace at `/{slug}/*` | Supabase `sb-*` cookies |
-| **Client** | Same `/login` page, but matched against `clients.portal_password` (bcrypt) | Only `/portal/*` — their own tasks, files, invoices | `portal_client_id` + `portal_csrf_token` cookies |
+`organisations` is the tenant root. Team members belong to an organisation; project membership further scopes non-admin workspace views. Admin and owner checks are distinct. Client portal access is tied to the client record and its projects, not to a team session.
 
-Both use the **same login form**. The server tries Supabase Auth first; if that
-fails it checks the `clients` table. See [02-architecture.md](02-architecture.md#login).
+Treat every server action and query as a security boundary. Many database helpers use the service-role client, which bypasses RLS, so explicit organisation and ownership checks matter. See [02-architecture.md](02-architecture.md) and [03-database.md](03-database.md).
 
-## Roles inside a workspace
+## Stack
 
-| Field | Values | Meaning |
-|---|---|---|
-| `team_members.user_role` | `admin` \| `member` | Admins can invite, edit, and remove team members |
-| `team_members.is_owner` | `true` \| `false` | Exactly one owner per workspace. Only the owner can delete the workspace or change anyone's role |
+Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 3, Radix-based shared UI, Supabase Auth/PostgreSQL/Storage, Gemini API for Meeting Notes, Brevo for app-triggered email, and `@react-pdf/renderer` for invoice PDFs. Exact dependency versions are in `package.json`.
 
-Non-admin members do **not** see everything. They see only the projects they are
-assigned to via the `project_members` table — plus tasks assigned directly to them.
-Every `lib/db` module has a matching `…ByMember(memberId)` query for this.
+## Documentation cautions
 
-## Feature list (what actually exists in the code)
-
-### Workspace side — `/{slug}/*`
-
-- **Overview dashboard** — task stats (total / done / overdue / due soon), recent tasks
-- **Projects** — list (paginated), detail page, and a per-project **kanban board**
-- **Tasks** — global list, kanban board, task detail with comments and file uploads
-- **Custom board columns** — beyond `todo` / `in_progress` / `done`, a workspace can add
-  its own columns, either org-wide or scoped to a single project
-- **Tags** — coloured labels attached to tasks, shared across the workspace
-- **Clients** — list, detail, portal password reset
-- **Invoices** — list, detail, **PDF generation** stored in Supabase Storage
-- **Team members** — invite by email (Supabase invite), edit role, assign to projects, remove
-- **Settings** — profile, change password, and a GitHub-style **delete workspace** flow
-- **Search command palette** — cross-entity search in the sidebar
-- **Light / dark theme** — dark is the default, toggle via `next-themes`
-
-### Client portal — `/portal/*`
-
-- Task list and task detail (read-only status, but the client **can comment**)
-- Invoice list with PDF links
-- File list across all their tasks
-- Portal settings (change their own portal password)
-
-### Auth and email
-
-- Signup with workspace slug reservation
-- Email verification **before** the workspace is created (see [02-architecture.md](02-architecture.md#signup))
-- Forgot password / reset password
-- Team invites via Supabase
-- Welcome email via Brevo
-
-## Tech stack
-
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 14 (App Router), TypeScript strict |
-| Styling | Tailwind CSS + shadcn/ui on Radix primitives |
-| Fonts | Geist (`geist` package) |
-| Icons | `lucide-react` |
-| Drag & drop | `@hello-pangea/dnd` (kanban) |
-| Database / Auth / Storage | Supabase (PostgreSQL) |
-| PDF | `@react-pdf/renderer` |
-| Password hashing | `bcryptjs` (portal passwords only) |
-| Email | Brevo (SMTP for Supabase auth mail, HTTP API for app mail) |
-| Hosting | Vercel |
-
-
-## Known gaps and stale items
-
-These are facts about the repo as it stands, not bugs to fix right now.
-
-1. **`docs/schema.sql` is out of date.** It has no `org_id`, no `organisations`,
-   `task_statuses`, `tags`, `task_tags`, or `project_members`. [03-database.md](03-database.md)
-   is the accurate description.
-2. **`docs/design-tokens.md` is out of date.** It documents `--color-base`,
-   `--color-primary` etc. Those variables do not appear in `app/globals.css` any more.
-   The live tokens are `--bg-*`, `--text-*`, `--accent`, `--priority-*`.
-3. **`@anthropic-ai/sdk` is in `package.json` but never imported.** No AI feature ships today.
-4. **Rate limiting is in-memory** (`lib/rate-limit.ts`). On Vercel each serverless
-   instance keeps its own counter, so the real limit is looser than the configured number.
-5. **No automated tests.** There is no test runner in `package.json`.
-6. **`getPortalTaskStatuses`** in `lib/db/portal.ts` fetches every status in the client's
-   org (scope `"all"`), including columns scoped to other projects.
+- Meeting Notes is an in-app feature; the old notes2board HTTP integration was removed. Its docs are retained as history.
+- `docs/schema.sql` is a live schema reference snapshot, not a bootstrap script. Review `supabase/migrations/` for database history.
+- `lib/types.ts` does not include every later migrated table; use migrations and live query code when checking those schemas.
+- The repository has no test script. Available package scripts are documented in [05-setup-and-deploy.md](05-setup-and-deploy.md).
 
 ## Related docs
 
-- [02-architecture.md](02-architecture.md) — how the routing and auth actually work
-- [06-notes2board-integration.md](06-notes2board-integration.md) — the planned link to notes2board
+[Architecture](02-architecture.md) · [Database](03-database.md) · [API](04-api-reference.md) · [Setup](05-setup-and-deploy.md)

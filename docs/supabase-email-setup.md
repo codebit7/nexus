@@ -1,5 +1,7 @@
 # Supabase Email Setup — Brevo SMTP
 
+> Operational reference, not checked-in Supabase configuration. Provider dashboards, URLs, and template settings can differ by environment; verify actual project settings before applying these values. Current code may contain fallback behavior that is not reflected in older examples below.
+
 This project uses **Brevo (formerly Sendinblue)** as the custom SMTP provider for Supabase auth emails, bypassing Supabase's default 2 emails/hour rate limit.
 
 There are **two email channels** in this project:

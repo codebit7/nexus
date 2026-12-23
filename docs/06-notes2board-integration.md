@@ -37,8 +37,8 @@ Both apps live under `d:\Job\Projects\Nexus Root\` and are owned by the same tea
 The idea: add nexus-app as a second destination alongside Trello, so a meeting can
 become tasks directly on a nexus-app project board.
 
-See the notes2board side of this at
-[`../../notes2board/docs/06-nexus-app-integration.md`](../../notes2board/docs/06-nexus-app-integration.md).
+The former companion repository is outside this workspace, so its corresponding
+documentation link is not resolvable from this repository.
 
 ---
 
@@ -192,4 +192,4 @@ These were not settled before the session ended:
 
 - [03-database.md](03-database.md) — where `integration_keys` would sit
 - [04-api-reference.md](04-api-reference.md) — the existing API route patterns to follow
-- [`../../notes2board/docs/06-nexus-app-integration.md`](../../notes2board/docs/06-nexus-app-integration.md) — the same plan from the notes2board side
+- The companion application's corresponding documentation is outside this repository and is not linked here.

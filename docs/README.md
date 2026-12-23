@@ -1,34 +1,29 @@
-# Nexus App — Documentation
+# Nexus documentation
 
-Full documentation for the nexus project management + client portal app.
+Nexus is a multi-tenant project management app with an internal workspace and a client portal. Workspace data is scoped by organisation; clients use a separate portal session.
 
+## Reading order
 
+1. [01-overview.md](01-overview.md) — implemented product areas and stack.
+2. [02-architecture.md](02-architecture.md) — routing, sessions, data access, and tenant boundaries.
+3. [03-database.md](03-database.md) — tables, migrations, storage, and RLS.
+4. [04-api-reference.md](04-api-reference.md) — HTTP routes, server actions, and shared helpers.
+5. [05-setup-and-deploy.md](05-setup-and-deploy.md) — environment and project commands.
+6. [design-tokens.md](design-tokens.md) — current CSS and Tailwind styling conventions.
 
-## Read in this order
+The repository instructions for Codex are in [../AGENTS.md](../AGENTS.md).
 
-| Doc | What it covers |
+## Other documents
+
+| File | Status and purpose |
 |---|---|
-| [01-overview.md](01-overview.md) | What the product is, who uses it, feature list, current status |
-| [02-architecture.md](02-architecture.md) | Routing, middleware, auth flows, multi-tenancy, data access, security |
-| [03-database.md](03-database.md) | Every table, column, relationship, and storage bucket |
-| [04-api-reference.md](04-api-reference.md) | API routes, server actions, and `lib/db` helper functions |
-| [05-setup-and-deploy.md](05-setup-and-deploy.md) | Environment variables, local run, Supabase setup, deploy |
-| [06-notes2board-integration.md](06-notes2board-integration.md) | Proposed (not built) integration with the notes2board app |
+| [supabase-email-setup.md](supabase-email-setup.md) | Operational notes for Supabase auth email and Brevo. Confirm dashboard values before using; they are external configuration. |
+| [06-notes2board-integration.md](06-notes2board-integration.md) | Historical record of the removed app-to-app integration. |
+| [07-merge-notes2board-plan.md](07-merge-notes2board-plan.md) | Historical plan; Meeting Notes is implemented in the app. |
+| [08-performance-plan.md](08-performance-plan.md) | Historical proposal, not a statement of current implementation. Recheck source before acting on it. |
 
-## Other files in this folder
+| [schema.sql](schema.sql) | Live Supabase schema reference snapshot. **Do not apply as a migration**; use ordered files under `supabase/migrations/`. |
 
-| File | Status |
-|---|---|
-| `schema.sql` | **Stale.** Pre-multi-tenant. Use [03-database.md](03-database.md) instead. |
-| `design-tokens.md` | **Stale.** Describes `--color-*` tokens that no longer exist in `app/globals.css`. |
-| `migration-task-statuses-project-scope.sql` | Current. Adds `project_id` to `task_statuses`. |
-| `supabase-email-setup.md` | Current. Brevo SMTP + Supabase email template setup. |
-| `qa-log.md` | Historical QA run log (2026-03-14). |
+## Source of truth
 
-## The one-paragraph version
-
-Nexusis a multi-tenant SaaS for agencies: one workspace per company, isolated by
-`org_id`. Inside a workspace, a team manages clients, projects, tasks (kanban),
-team members, and invoices. Each client also gets a read-mostly portal at
-`/portal/*` where they see only their own tasks, files, and invoices. Built on
-Next.js 14 App Router with Supabase for database, auth, and storage.
+Current implementation is defined by source code and applied Supabase migrations. `lib/types.ts` is generated but may lag later migrations; verify it against migration files and query code. Historical plans describe intent only.

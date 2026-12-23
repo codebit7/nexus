@@ -1,4 +1,6 @@
-# Plan — bring notes2board's functionality into nexus-app
+# Historical plan — bring notes2board functionality into Nexus
+
+> **Status: substantially implemented.** This is the original plan, retained for rationale and history. Meeting Notes currently exists under the workspace `/notes` route, parses notes through `/api/parse-notes`, stores drafts in `meeting_notes`, and has review/conversion actions. Follow current source and [01-overview.md](01-overview.md), [02-architecture.md](02-architecture.md), and [04-api-reference.md](04-api-reference.md) for actual behavior. Do not use the proposed phases below as a current backlog without checking the repository.
 
 **Goal:** a user opens nexus-app, uploads a meeting transcript, AI pulls out the
 tasks, the user checks them, and they are created in a project they choose.
