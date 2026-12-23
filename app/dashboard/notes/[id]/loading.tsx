@@ -39,7 +39,6 @@ export default function ReviewMeetingNotesLoading() {
                   </div>
                 </div>
               </div>
-              </div>
             </div>
           ))}
         </div>
