@@ -8,13 +8,21 @@ MCP is a JSON-RPC based protocol. Protocol behavior must follow the SDK version 
 
 ## Module boundaries
 
-The `lib/mcp` modules form a server-side boundary. `createMcpServer` creates a fresh SDK server, and `registerMcpCapabilities` registers capability modules once per server instance. If a registration callback fails, discard that server instance because it may be partially configured. Logging belongs here and must not depend on request payloads or client UI. Future MCP modules should keep protocol concerns separate from Nexus authorization and tenant-scoped data access. Reuse existing application services and preserve organisation and project isolation. This foundation does not itself provide tools, resources, prompts, transport, or authentication.
+The `lib/mcp` modules form a server-side boundary. `createMcpServer` creates a fresh SDK server, and `registerMcpCapabilities` registers capability modules once per server instance. If a registration callback fails, discard that server instance because it may be partially configured. Logging belongs here and must not depend on request payloads or client UI. Future MCP modules should keep protocol concerns separate from Nexus authorization and tenant-scoped data access. Reuse existing application services and preserve organisation and project isolation. The request handler resolves a trusted user and organization context before constructing the per-request server. This foundation does not itself provide tools, resources, prompts, or OAuth issuance.
 
 ## HTTP transport
 
 The MCP endpoint is available at `/api/mcp` through a Node.js App Router route. The route uses the SDK's Web Standard Streamable HTTP transport with stateless sessions and JSON responses. Each request creates a fresh MCP server and transport; session state is not retained between requests. The route accepts GET, POST, and DELETE as supported by the selected SDK transport. Other methods receive HTTP 405. POST requests must use `application/json` and are limited to 64 KiB; unsupported content types receive HTTP 415 and larger bodies receive HTTP 413.
 
-For a local smoke test, start the app with `npm run dev` and point a compatible Streamable HTTP MCP client at `http://localhost:3000/api/mcp`. Confirm initialization and capability discovery. The current foundation registers no business capabilities, and the transport does not authenticate callers. Do not use this endpoint to access Nexus workspace data until a trusted authentication and authorization layer is implemented.
+## Authentication context
+
+Each supported request must authenticate with either a Supabase access token in a Bearer authorization header or the existing verified Supabase SSR cookie session when no Authorization header is present. Bearer tokens are verified with Supabase Auth; cookie sessions are verified through `supabase.auth.getUser()`. A malformed or rejected Bearer credential does not fall back to cookie authentication.
+
+After authentication, the resolver looks up `team_members` by the verified Supabase user ID and derives `memberId`, `orgId`, and `userRole` from that row. The current schema and signup flow link the member row ID to the auth user ID; the row's `org_id` is the supported organization context. Caller-supplied identity, organization, or role values are ignored. Users with a future `banned_until` value are rejected.
+
+Missing, malformed, rejected, or banned identities receive a generic HTTP 401. A verified user without a matching member row or organization receives HTTP 403. Resolution failures do not expose provider errors or identity details. OAuth issuance and client registration remain future work; this integration accepts existing Supabase credentials and does not issue MCP OAuth tokens.
+
+For a local smoke test, start the app with `npm run dev` and point a compatible Streamable HTTP MCP client at `http://localhost:3000/api/mcp` using a supported credential source. Confirm initialization and capability discovery. The current foundation registers no business capabilities, so authentication context alone does not provide workspace tools or tool-specific authorization.
 
 ## Logging
 

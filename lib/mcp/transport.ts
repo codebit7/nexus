@@ -1,13 +1,28 @@
 import { WebStandardStreamableHTTPServerTransport, readRequestBody } from '@modelcontextprotocol/server';
 import type { McpServer } from '@modelcontextprotocol/server';
+import { McpAuthenticationError, resolveMcpContext } from './context.ts';
+import type { McpContext } from './context.ts';
 import { createMcpServer } from './server.ts';
 
 const maxRequestBodySize = 64 * 1024;
 
-export function createMcpRequestHandler(serverFactory: () => McpServer = createMcpServer) {
+export function createMcpRequestHandler(
+  serverFactory: (context: McpContext) => McpServer = createMcpServer,
+  contextResolver: (request: Request) => Promise<McpContext> = resolveMcpContext,
+) {
   return async function handleMcpRequest(request: Request): Promise<Response> {
     if (!['GET', 'POST', 'DELETE'].includes(request.method)) {
       return new Response(null, { status: 405, headers: { allow: 'GET, POST, DELETE' } });
+    }
+
+    let context: McpContext;
+    try {
+      context = await contextResolver(request);
+    } catch (error) {
+      if (error instanceof McpAuthenticationError) {
+        return new Response(null, { status: error.statusCode });
+      }
+      return new Response(null, { status: 500 });
     }
 
     if (request.method === 'POST') {
@@ -20,7 +35,7 @@ export function createMcpRequestHandler(serverFactory: () => McpServer = createM
       if (body.tooLarge) return new Response(null, { status: 413 });
     }
 
-    const server = serverFactory();
+    const server = serverFactory(context);
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
 
     try {
