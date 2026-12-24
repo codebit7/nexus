@@ -4,7 +4,7 @@ import { useFormStatus } from 'react-dom';
 import { signInAction, type LoginState } from './actions';
 import { Eye, EyeOff, Mail, Lock, Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useActionState, useState, useEffect, Suspense } from 'react';
+import { useActionState, useState, useEffect, useSyncExternalStore, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -58,19 +58,22 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const verifyEmail = searchParams.get('verify') === 'email';
   const errorParam = searchParams.get('error');
-  const [hashOtpExpired, setHashOtpExpired] = useState(false);
+  const hash = useSyncExternalStore(
+    (listener) => {
+      window.addEventListener('hashchange', listener);
+      return () => window.removeEventListener('hashchange', listener);
+    },
+    () => window.location.hash,
+    () => ''
+  );
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes('error_code=otp_expired') || (hash.includes('error=access_denied') && hash.includes('expired'))) {
-      setHashOtpExpired(true);
-      return;
-    }
     if (hash.includes('access_token=') && (hash.includes('type=signup') || hash.includes('type=recovery') || hash.includes('type=invite'))) {
-      window.location.replace('/auth/confirm' + window.location.hash);
+      window.location.replace('/auth/confirm' + hash);
     }
-  }, []);
+  }, [hash]);
 
+  const hashOtpExpired = hash.includes('error_code=otp_expired') || (hash.includes('error=access_denied') && hash.includes('expired'));
   const isLinkExpired = errorParam === 'link_expired' || hashOtpExpired;
   const authError = errorParam === 'auth_callback_failed' && !isLinkExpired;
 

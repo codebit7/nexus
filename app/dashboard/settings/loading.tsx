@@ -1,33 +1,33 @@
-export default function SettingsLoading() {
-  const BAR = "bg-[var(--border-subtle)] rounded";
+const BAR = "bg-[var(--border-subtle)] rounded";
 
-  function SectionCard() {
-    return (
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
-        {/* Section header */}
-        <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
-          <div className={`h-8 w-8 rounded-lg ${BAR}`} />
-          <div className="space-y-1.5">
-            <div className={`h-3.5 w-20 ${BAR}`} />
-            <div className={`h-3 w-40 ${BAR}`} />
-          </div>
-        </div>
-        {/* Fields */}
-        <div className="px-6 py-5 space-y-5">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="space-y-1.5">
-              <div className={`h-3 w-24 ${BAR}`} />
-              <div className={`h-10 rounded-lg ${BAR}`} />
-            </div>
-          ))}
-          <div className="flex justify-end pt-1">
-            <div className={`h-9 w-28 rounded-lg ${BAR}`} />
-          </div>
+function SectionCard() {
+  return (
+    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] overflow-hidden">
+      {/* Section header */}
+      <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
+        <div className={`h-8 w-8 rounded-lg ${BAR}`} />
+        <div className="space-y-1.5">
+          <div className={`h-3.5 w-20 ${BAR}`} />
+          <div className={`h-3 w-40 ${BAR}`} />
         </div>
       </div>
-    );
-  }
+      {/* Fields */}
+      <div className="px-6 py-5 space-y-5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="space-y-1.5">
+            <div className={`h-3 w-24 ${BAR}`} />
+            <div className={`h-10 rounded-lg ${BAR}`} />
+          </div>
+        ))}
+        <div className="flex justify-end pt-1">
+          <div className={`h-9 w-28 rounded-lg ${BAR}`} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
+export default function SettingsLoading() {
   return (
     <div className="flex flex-col h-full bg-[var(--bg-page)] animate-pulse">
 
