@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { revalidateDashboard } from "@/app/dashboard/actions";
@@ -188,7 +188,7 @@ export default function ClientDetailClient({
   const [resetError, setResetError] = useState<string | null>(null);
 
   // Fetch sidebar page (search + pagination)
-  async function fetchSidebar(page: number, query?: string) {
+  const fetchSidebar = useCallback(async (page: number, query?: string) => {
     setSidebarSearching(true);
     try {
       const results = await searchClientsForSidebarAction(query ?? search, page);
@@ -198,21 +198,18 @@ export default function ClientDetailClient({
     } finally {
       setSidebarSearching(false);
     }
-  }
+  }, [search]);
 
   // Debounced search — resets to page 0
   useEffect(() => {
-    if (!search.trim()) {
-      setSidebarClients(initialSidebarClients);
-      setSidebarPage(0);
-      setSidebarHasMore(initialSidebarClients.length === 5);
-      return;
-    }
+    if (!search.trim()) return;
     const timer = setTimeout(() => fetchSidebar(0, search), 300);
     return () => clearTimeout(timer);
-  }, [search, initialSidebarClients]);
+  }, [fetchSidebar, search]);
 
-  const filteredClients = sidebarClients;
+  const filteredClients = search.trim() ? sidebarClients : initialSidebarClients;
+  const displaySidebarPage = search.trim() ? sidebarPage : 0;
+  const displaySidebarHasMore = search.trim() ? sidebarHasMore : initialSidebarClients.length === 5;
 
   const [loadedId, setLoadedId] = useState(clientId);
 
@@ -388,22 +385,22 @@ export default function ClientDetailClient({
                 </div>
 
                 {/* Sidebar pagination */}
-                {(sidebarPage > 0 || sidebarHasMore) && (
+                {(displaySidebarPage > 0 || displaySidebarHasMore) && (
                   <div className="flex items-center justify-between px-4 py-2
                     border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
                     <button
-                      onClick={() => fetchSidebar(sidebarPage - 1)}
-                      disabled={sidebarPage === 0 || sidebarSearching}
+                      onClick={() => fetchSidebar(displaySidebarPage - 1)}
+                      disabled={displaySidebarPage === 0 || sidebarSearching}
                       className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]
                         disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-[var(--text-muted)]
                         transition-colors duration-150"
                     >
                       ← Previous
                     </button>
-                    <span className="text-[10px] text-[var(--text-faint)]">{sidebarPage + 1}</span>
+                    <span className="text-[10px] text-[var(--text-faint)]">{displaySidebarPage + 1}</span>
                     <button
-                      onClick={() => fetchSidebar(sidebarPage + 1)}
-                      disabled={!sidebarHasMore || sidebarSearching}
+                      onClick={() => fetchSidebar(displaySidebarPage + 1)}
+                      disabled={!displaySidebarHasMore || sidebarSearching}
                       className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]
                         disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-[var(--text-muted)]
                         transition-colors duration-150"

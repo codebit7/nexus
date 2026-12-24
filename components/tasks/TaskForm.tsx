@@ -319,8 +319,16 @@ function TagPicker({
   );
 }
 
-export function TaskFormDialog({
-  open,
+export function TaskFormDialog(props: TaskFormDialogProps) {
+  const { open, onOpenChange } = props;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {open && <TaskFormDialogContent {...props} />}
+    </Dialog>
+  );
+}
+
+function TaskFormDialogContent({
   onOpenChange,
   task,
   defaultProjectId,
@@ -336,13 +344,13 @@ export function TaskFormDialog({
 }: TaskFormDialogProps) {
   const isEdit = !!task;
 
-  const [title, setTitle]           = useState("");
-  const [description, setDescription] = useState("");
-  const [projectId, setProjectId]   = useState("");
-  const [assigneeId, setAssigneeId] = useState("");
-  const [status, setStatus]         = useState<TaskStatus>("todo");
-  const [priority, setPriority]     = useState<TaskPriority>("normal");
-  const [dueDate, setDueDate]       = useState("");
+  const [title, setTitle]           = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
+  const [projectId, setProjectId]   = useState(task?.project_id ?? defaultProjectId ?? "");
+  const [assigneeId, setAssigneeId] = useState(task?.assignee_id ?? defaultAssigneeId ?? "");
+  const [status, setStatus]         = useState<TaskStatus>((task?.status as TaskStatus) ?? defaultStatus ?? "todo");
+  const [priority, setPriority]     = useState<TaskPriority>((task?.priority as TaskPriority) ?? "normal");
+  const [dueDate, setDueDate]       = useState(task?.due_date ?? "");
   const [errors, setErrors]         = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -368,42 +376,7 @@ export function TaskFormDialog({
   // preload is empty. That covers both preloaded and non-preloaded callers
   // without introducing a ref-instability loop.
 
-  // If the user swaps the project on an open form and the current status is a
-  // column scoped to the old project, reset it to "todo" so we don't persist an
-  // invalid (project, status) pair. Surface an inline note so the change isn't
-  // silent.
   useEffect(() => {
-    if (!projectId || taskStatuses.length === 0) return;
-    const current = taskStatuses.find((s) => s.slug === status);
-    if (current && current.project_id !== null && current.project_id !== projectId) {
-      setStatus("todo");
-      setStatusReset(true);
-    }
-  }, [projectId, taskStatuses, status]);
-
-  // Clear the reset notice once the user acknowledges it by picking a status.
-  useEffect(() => {
-    if (!statusReset) return;
-    setStatusReset(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    setTitle(task?.title ?? "");
-    setDescription(task?.description ?? "");
-    setProjectId(task?.project_id ?? defaultProjectId ?? "");
-    setAssigneeId(task?.assignee_id ?? defaultAssigneeId ?? "");
-    setStatus((task?.status as TaskStatus) ?? defaultStatus ?? "todo");
-    setPriority((task?.priority as TaskPriority) ?? "normal");
-    setDueDate(task?.due_date ?? "");
-    setTags(initialTags);
-    setSelectedTagIds(initialTaskTagIds);
-    setErrors({});
-    setSubmitError(null);
-    setStatusReset(false);
-
     // If the preload from the layout already supplied every list, skip the
     // silent background refresh entirely — it's 3 round-trips per open.
     const hasFullPreload =
@@ -425,7 +398,7 @@ export function TaskFormDialog({
         }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, task, defaultProjectId, defaultStatus, defaultAssigneeId]);
+  }, [task, defaultProjectId, defaultStatus, defaultAssigneeId]);
 
   // Computed: what statuses are valid given the currently selected project.
   // Empty when we have no statuses for this context and therefore can't submit.
@@ -433,6 +406,15 @@ export function TaskFormDialog({
     (s) => s.project_id === null || (projectId && s.project_id === projectId)
   );
   const hasNoStatuses = scopedStatuses.length === 0;
+
+  function handleProjectChange(nextProjectId: string) {
+    const currentStatus = taskStatuses.find((taskStatus) => taskStatus.slug === status);
+    if (currentStatus?.project_id && currentStatus.project_id !== nextProjectId) {
+      setStatus("todo");
+      setStatusReset(true);
+    }
+    setProjectId(nextProjectId);
+  }
 
   function validate(): boolean {
     const next: FormErrors = {};
@@ -504,7 +486,6 @@ export function TaskFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="
         bg-[var(--bg-sidebar)] border border-[var(--border-default)] rounded-xl
         shadow-[var(--shadow-modal)] p-0 gap-0 w-[calc(100vw-24px)] max-w-[560px]
@@ -572,7 +553,7 @@ export function TaskFormDialog({
                     Project <span className="text-[var(--priority-urgent)] normal-case tracking-normal font-normal">*</span>
                   </span>
                 </label>
-                <Select value={projectId} onValueChange={setProjectId}>
+                <Select value={projectId} onValueChange={handleProjectChange}>
                   <SelectTrigger className={SELECT_TRIGGER}>
                     <SelectValue placeholder="Select project" />
                   </SelectTrigger>
@@ -653,7 +634,10 @@ export function TaskFormDialog({
                 </label>
                 <Select
                   value={status}
-                  onValueChange={(v) => setStatus(v as TaskStatus)}
+                  onValueChange={(v) => {
+                    setStatus(v as TaskStatus);
+                    setStatusReset(false);
+                  }}
                   disabled={hasNoStatuses}
                 >
                   <SelectTrigger className={SELECT_TRIGGER}>
@@ -745,7 +729,6 @@ export function TaskFormDialog({
           </div>
         </form>
       </DialogContent>
-    </Dialog>
   );
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Sparkles, ArrowRight, ArrowUpRight, Menu, X, Check, Minus, ChevronDown,
@@ -13,19 +13,17 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 
 /* ─── In-view hook ───────────────────────────────────────────────────────── */
 function useInView(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+  const setRef = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return;
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setInView(true); obs.disconnect(); } },
       { threshold }
     );
-    obs.observe(el);
+    obs.observe(element);
     return () => obs.disconnect();
   }, [threshold]);
-  return { ref, inView };
+  return [setRef, inView] as const;
 }
 
 /* ─── Data ───────────────────────────────────────────────────────────────── */
@@ -469,12 +467,12 @@ function FeatureBlock({
   children: React.ReactNode;
   reverse?: boolean;
 }) {
-  const iv = useInView();
+  const [setInViewRef, inView] = useInView();
   return (
-    <div ref={iv.ref}
+    <div ref={setInViewRef}
       className={[
         'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center',
-        iv.inView ? 'fade-up' : 'opacity-0',
+        inView ? 'fade-up' : 'opacity-0',
       ].join(' ')}
     >
       <div className={`lg:col-span-5 ${reverse ? 'lg:order-2' : ''}`}>
@@ -502,11 +500,11 @@ function FeatureBlock({
 /* ─── Page ───────────────────────────────────────────────────────────────── */
 export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const metricsIV = useInView();
-  const testiIV   = useInView();
-  const cmpIV     = useInView();
-  const faqIV     = useInView();
-  const ctaIV     = useInView(0.2);
+  const [setMetricsRef, metricsInView] = useInView();
+  const [setTestiRef, testiInView] = useInView();
+  const [setComparisonRef, comparisonInView] = useInView();
+  const [setFaqRef, faqInView] = useInView();
+  const [setCtaRef, ctaInView] = useInView(0.2);
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] selection:bg-[var(--tint-accent-strong)]">
@@ -587,10 +585,10 @@ export default function LandingPage() {
 
       {/* ── METRICS ─────────────────────────────────────────────────────── */}
       <section className="relative px-4 sm:px-6 pb-20 sm:pb-28">
-        <div ref={metricsIV.ref}
+        <div ref={setMetricsRef}
           className={`mx-auto max-w-6xl grid grid-cols-2 sm:grid-cols-4
             border-y border-[var(--border-subtle)]
-            ${metricsIV.inView ? 'fade-up' : 'opacity-0'}`}>
+            ${metricsInView ? 'fade-up' : 'opacity-0'}`}>
           {METRICS.map(({ value, label }, i) => {
             const isRightCol = i % 2 === 1;          // index 1, 3 — right column on 2-col
             const isTopRow   = i < 2;                // index 0, 1 — top row on 2-col
@@ -675,7 +673,7 @@ export default function LandingPage() {
       {/* ── TESTIMONIALS ────────────────────────────────────────────────── */}
       <section id="customers" className="relative px-4 sm:px-6 py-20 sm:py-28 border-t border-[var(--border-subtle)]">
         <div className="mx-auto max-w-6xl">
-          <div ref={testiIV.ref} className={`max-w-[600px] mb-12 ${testiIV.inView ? 'fade-up' : 'opacity-0'}`}>
+          <div ref={setTestiRef} className={`max-w-[600px] mb-12 ${testiInView ? 'fade-up' : 'opacity-0'}`}>
             <Eyebrow>Customers</Eyebrow>
             <h2 className="text-[clamp(28px,4vw,40px)] font-medium tracking-[-0.025em] text-[var(--text-primary)] leading-[1.1]">
               Teams trust Nexus to run their studios.
@@ -688,7 +686,7 @@ export default function LandingPage() {
                 className={[
                   'rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-default)]',
                   'p-6 flex flex-col',
-                  testiIV.inView ? 'fade-up' : 'opacity-0',
+                  testiInView ? 'fade-up' : 'opacity-0',
                 ].join(' ')}
                 style={{ animationDelay: `${i * 80}ms` }}
               >
@@ -714,7 +712,7 @@ export default function LandingPage() {
       {/* ── PRICING / COMPARE ───────────────────────────────────────────── */}
       <section id="pricing" className="relative px-4 sm:px-6 py-20 sm:py-28 border-t border-[var(--border-subtle)]">
         <div className="mx-auto max-w-5xl">
-          <div ref={cmpIV.ref} className={`max-w-[600px] mb-12 ${cmpIV.inView ? 'fade-up' : 'opacity-0'}`}>
+          <div ref={setComparisonRef} className={`max-w-[600px] mb-12 ${comparisonInView ? 'fade-up' : 'opacity-0'}`}>
             <Eyebrow>Comparison</Eyebrow>
             <h2 className="text-[clamp(28px,4vw,40px)] font-medium tracking-[-0.025em] text-[var(--text-primary)] leading-[1.1]">
               Purpose-built, not another general-purpose app.
@@ -725,7 +723,7 @@ export default function LandingPage() {
           </div>
 
           {/* Mobile: stacked card list */}
-          <div className={`sm:hidden space-y-3 ${cmpIV.inView ? 'fade-up' : 'opacity-0'}`}>
+          <div className={`sm:hidden space-y-3 ${comparisonInView ? 'fade-up' : 'opacity-0'}`}>
             {COMPARE_ROWS.map(({ feature, nexus, clickup, linear }) => (
               <div key={feature}
                 className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-page)] p-4">
@@ -758,7 +756,7 @@ export default function LandingPage() {
 
           {/* Tablet/Desktop: grid table */}
           <div className={`hidden sm:block overflow-x-auto rounded-lg border border-[var(--border-default)]
-            ${cmpIV.inView ? 'fade-up' : 'opacity-0'}`}>
+            ${comparisonInView ? 'fade-up' : 'opacity-0'}`}>
             <div className="min-w-[520px]">
               <div className="grid grid-cols-4 text-[11px] uppercase tracking-[0.08em]
                 bg-[var(--bg-sidebar)] border-b border-[var(--border-subtle)]">
@@ -803,7 +801,7 @@ export default function LandingPage() {
       {/* ── FAQ ─────────────────────────────────────────────────────────── */}
       <section id="faq" className="relative px-4 sm:px-6 py-20 sm:py-28 border-t border-[var(--border-subtle)]">
         <div className="mx-auto max-w-3xl grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-10 lg:gap-16">
-          <div ref={faqIV.ref} className={`${faqIV.inView ? 'fade-up' : 'opacity-0'}`}>
+          <div ref={setFaqRef} className={`${faqInView ? 'fade-up' : 'opacity-0'}`}>
             <Eyebrow>FAQ</Eyebrow>
             <h2 className="text-[clamp(26px,3.5vw,36px)] font-medium tracking-[-0.025em] text-[var(--text-primary)] leading-[1.15]">
               Frequently asked questions
@@ -817,7 +815,7 @@ export default function LandingPage() {
           </div>
 
           <div className={`divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]
-            ${faqIV.inView ? 'fade-up' : 'opacity-0'}`}>
+            ${faqInView ? 'fade-up' : 'opacity-0'}`}>
             {FAQS.map(({ q, a }, i) => {
               const isOpen = openFaq === i;
               return (
@@ -845,8 +843,8 @@ export default function LandingPage() {
 
       {/* ── CTA ─────────────────────────────────────────────────────────── */}
       <section className="relative px-4 sm:px-6 py-20 sm:py-28 border-t border-[var(--border-subtle)]">
-        <div ref={ctaIV.ref}
-          className={`mx-auto max-w-4xl text-center ${ctaIV.inView ? 'fade-up' : 'opacity-0'}`}>
+        <div ref={setCtaRef}
+          className={`mx-auto max-w-4xl text-center ${ctaInView ? 'fade-up' : 'opacity-0'}`}>
           <h2 className="text-[clamp(28px,4.5vw,44px)] font-medium
             tracking-[-0.03em] text-[var(--text-primary)] leading-[1.1]">
             Start running your studio on Nexus.

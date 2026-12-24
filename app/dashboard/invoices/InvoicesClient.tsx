@@ -88,12 +88,14 @@ export default function InvoicesClient({ initialInvoices, totalInvoices, clients
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  useEffect(() => {
+  const [previousInitialData, setPreviousInitialData] = useState({ initialInvoices, totalInvoices, initialClients });
+  if (previousInitialData.initialInvoices !== initialInvoices || previousInitialData.totalInvoices !== totalInvoices || previousInitialData.initialClients !== initialClients) {
+    setPreviousInitialData({ initialInvoices, totalInvoices, initialClients });
     setInvoices(initialInvoices);
     setTotal(totalInvoices);
     setClients(initialClients);
     setCurrentPage(0);
-  }, [initialInvoices, totalInvoices, initialClients]);
+  }
 
   const fetchPage = useCallback(async (page: number) => {
     setLoading(true);

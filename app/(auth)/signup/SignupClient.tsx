@@ -4,7 +4,7 @@ import { useFormStatus } from 'react-dom';
 import { signupAction, type SignupState } from './actions';
 import { Eye, EyeOff, Sparkles, ArrowRight, ArrowLeft, Check, Globe, User, Mail, Lock, Building2 } from 'lucide-react';
 import Link from 'next/link';
-import { useActionState, useState, useEffect } from 'react';
+import { useActionState, useState } from 'react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 function SubmitButton({ label, pendingLabel, disabled }: { label: string; pendingLabel: string; disabled?: boolean }) {
@@ -124,16 +124,10 @@ export default function SignupClient() {
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [termsChecked, setTermsChecked] = useState(false);
 
-  useEffect(() => {
-    if (state.success && state.email) setStep('success');
-  }, [state.success, state.email]);
-
-  // If the server returned errors on account fields, bounce back to step 1
-  useEffect(() => {
-    if (state.fieldErrors && (state.fieldErrors.email || state.fieldErrors.password || state.fieldErrors.confirmPassword)) {
-      setStep(1);
-    }
-  }, [state.fieldErrors]);
+  const hasAccountFieldErrors = Boolean(
+    state.fieldErrors?.email || state.fieldErrors?.password || state.fieldErrors?.confirmPassword
+  );
+  const currentStep = state.success && state.email ? 'success' : hasAccountFieldErrors ? 1 : step;
 
   function handleCompanyNameChange(e: React.ChangeEvent<HTMLInputElement>) {
     setCompanyName(e.target.value);
@@ -192,10 +186,10 @@ export default function SignupClient() {
         <div className="bg-[var(--bg-card)] border border-[var(--border-default)]
           rounded-xl p-6 sm:p-8 shadow-[var(--shadow-lg)]">
 
-          {step !== 'success' && <StepIndicator current={step} />}
+          {currentStep !== 'success' && <StepIndicator current={currentStep} />}
 
           {/* STEP 1 — Account */}
-          {step === 1 && (
+          {currentStep === 1 && (
             <>
               <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
                 Create your account
@@ -299,7 +293,7 @@ export default function SignupClient() {
           )}
 
           {/* STEP 2 — Workspace */}
-          {step === 2 && (
+          {currentStep === 2 && (
             <>
               <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
                 Set up your workspace
@@ -433,7 +427,7 @@ export default function SignupClient() {
           )}
 
           {/* STEP 3 — Success */}
-          {step === 'success' && (
+          {currentStep === 'success' && (
             <div>
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-md
                 bg-[var(--tint-green)] border border-[var(--tint-green-border)] mb-5">
