@@ -24,6 +24,16 @@ Missing, malformed, rejected, or banned identities receive a generic HTTP 401. A
 
 For a local smoke test, start the app with `npm run dev` and point a compatible Streamable HTTP MCP client at `http://localhost:3000/api/mcp` using a supported credential source. Confirm initialization and capability discovery. The current foundation registers no business capabilities, so authentication context alone does not provide workspace tools or tool-specific authorization.
 
+## Tenant authorization
+
+Future business handlers must pass the trusted request `McpContext` to `resolveMcpOrganisation` before using its organization or role. This helper rechecks the caller's `team_members` row by authenticated user ID and organization ID and takes `user_role` and `is_owner` from that database row.
+
+Use `hasMcpPermission` or `requireMcpPermission` for role-level decisions, then `authorizeMcpResource` for existing resource reads or mutations. Resource checks cover projects, tasks, clients, invoices, team members, and meeting notes. Members can read projects and their linked client/invoice data through project assignments, read tasks assigned to them or in assigned projects, update only their assigned tasks, and read/change/delete their own meeting notes. Admins can access tenant resources; only workspace owners can manage member roles, and the owner cannot be removed or have their role changed.
+
+Creation has no existing resource ID to authorize. A handler must resolve the trusted organization, call `requireMcpPermission`, and authorize any parent resource before inserting. Every subsequent service-role read or write must still include the returned trusted `orgId` in its database filter and must not use an organization or role from tool arguments. Denials use a generic authorization error so cross-organization resource IDs do not reveal whether a row exists.
+
+These helpers establish the authorization boundary for later MCP tool issues. No business capabilities currently consume them.
+
 ## Logging
 
 Use `mcpLogger` from `lib/mcp/logging.ts` for structured JSON log records. Each event carries a level, timestamp, `scope`, one of the fixed event names, and its static message. Optional context is limited to elapsed duration. Set `MCP_LOG_LEVEL` to `debug`, `info`, `warn`, or `error`; the default is `info` in production and `debug` elsewhere.
