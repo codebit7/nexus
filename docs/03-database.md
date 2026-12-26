@@ -249,6 +249,7 @@ No `org_id`. Isolation inherited through `task_id`.
 |---|---|---|
 | `invoices` | `{invoiceId}.pdf` | `app/api/generate-invoice-pdf/route.tsx` (`upsert: true`) |
 | `project-files` | `tasks/{taskId}/{timestamp}-{filename}` | `uploadFileToTask()` in `lib/db/tasks.ts` |
+| `avatars` | `{orgId}/{memberId}-{uuid}.{jpg\|png\|webp\|gif}` | `uploadAvatarAction()` in `app/dashboard/settings/actions.ts` |
 
 Both return **public** URLs. Anyone holding the URL can read the file.
 
