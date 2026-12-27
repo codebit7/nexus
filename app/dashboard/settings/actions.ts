@@ -12,6 +12,73 @@ export interface SettingsState {
   success: string | null;
 }
 
+export interface AvatarUploadState {
+  error: string | null;
+  url: string | null;
+}
+
+export async function uploadAvatarAction(formData: FormData): Promise<AvatarUploadState> {
+  const file = formData.get('avatar') as File | null;
+  if (!file || file.size === 0) {
+    return { error: 'Please select an image.', url: null };
+  }
+
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+    return { error: 'Upload a JPG, PNG, WebP, or GIF image.', url: null };
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    return { error: 'The image must be 5 MB or smaller.', url: null };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user?.email) return { error: 'Not authenticated.', url: null };
+
+  const member = await getTeamMemberByEmail(user.email).catch(() => null);
+  if (!member) return { error: 'Team member record not found.', url: null };
+  if (!member.org_id) return { error: 'Workspace not found.', url: null };
+
+  const extensionByType: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+  };
+  const extension = extensionByType[file.type];
+  const objectPath = `${member.org_id}/${member.id}-${crypto.randomUUID()}.${extension}`;
+
+  const { error: uploadError } = await supabaseAdmin.storage
+    .from('avatars')
+    .upload(objectPath, file, {
+      cacheControl: '3600',
+      contentType: file.type,
+      upsert: false,
+    });
+
+  if (uploadError) {
+    return { error: `Upload failed: ${uploadError.message}`, url: null };
+  }
+
+  const { data: publicUrl } = supabaseAdmin.storage
+    .from('avatars')
+    .getPublicUrl(objectPath);
+
+  try {
+    await updateTeamMember(member.id, { avatar_url: publicUrl.publicUrl });
+  } catch (error) {
+    await supabaseAdmin.storage.from('avatars').remove([objectPath]);
+    return {
+      error: error instanceof Error ? error.message : 'Failed to save the profile photo.',
+      url: null,
+    };
+  }
+
+  revalidatePath('/dashboard', 'layout');
+
+  return { error: null, url: publicUrl.publicUrl };
+}
+
 export async function updateProfileAction(
   _prevState: SettingsState,
   formData: FormData
