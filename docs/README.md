@@ -21,6 +21,7 @@ The repository instructions for Codex are in [../AGENTS.md](../AGENTS.md).
 | [06-notes2board-integration.md](06-notes2board-integration.md) | Historical record of the removed app-to-app integration. |
 | [07-merge-notes2board-plan.md](07-merge-notes2board-plan.md) | Historical plan; Meeting Notes is implemented in the app. |
 | [08-performance-plan.md](08-performance-plan.md) | Historical proposal, not a statement of current implementation. Recheck source before acting on it. |
+| [mcp/01-overview.md](mcp/01-overview.md) | MCP server foundation and current protocol/module boundaries. |
 
 | [schema.sql](schema.sql) | Live Supabase schema reference snapshot. **Do not apply as a migration**; use ordered files under `supabase/migrations/`. |
 

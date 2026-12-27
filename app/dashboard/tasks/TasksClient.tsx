@@ -181,26 +181,23 @@ const PRESET_COLORS = [
   '#888888', '#cf69ca', '#3b82f6', '#f97316',
 ];
 
-function AddBoardDialog({
-  open,
-  onClose,
-  onCreated,
-  projectId,
-}: {
+type AddBoardDialogProps = {
   open: boolean;
   onClose: () => void;
   onCreated: () => void;
   /** null = org-wide column (global page); UUID = project-scoped. */
   projectId: string | null;
-}) {
+};
+
+function AddBoardDialog(props: AddBoardDialogProps) {
+  return props.open ? <AddBoardDialogContent {...props} /> : null;
+}
+
+function AddBoardDialogContent({ onClose, onCreated, projectId }: Omit<AddBoardDialogProps, 'open'>) {
   const [label, setLabel] = useState('');
   const [color, setColor] = useState('#5e6ad2');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (open) { setLabel(''); setColor('#5e6ad2'); setError(null); }
-  }, [open]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -213,8 +210,6 @@ function AddBoardDialog({
     onCreated();
     onClose();
   }
-
-  if (!open) return null;
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center z-50 p-3">
@@ -339,8 +334,6 @@ export default function TasksClient({
   const [addBoardOpen, setAddBoardOpen] = useState(false);
   const [deletingStatusId, setDeletingStatusId] = useState<string | null>(null);
 
-  useEffect(() => { setTasks(initialTasks); }, [initialTasks]);
-
   // Build columns from DB statuses
   const columns = statuses.map((s) => ({
     id: s.slug,
@@ -376,7 +369,9 @@ export default function TasksClient({
 
   const pendingUpdatesRef = useRef<Map<string, string>>(new Map());
 
-  useEffect(() => {
+  const [previousInitialTasks, setPreviousInitialTasks] = useState(initialTasks);
+  if (previousInitialTasks !== initialTasks) {
+    setPreviousInitialTasks(initialTasks);
     setTasks((prev) => {
       if (pendingUpdatesRef.current.size === 0) return initialTasks;
       return initialTasks.map((task) => {
@@ -384,7 +379,7 @@ export default function TasksClient({
         return pendingStatus ? { ...task, status: pendingStatus } : task;
       });
     });
-  }, [initialTasks]);
+  }
 
   function canDrag(task: TaskWithAssignee): boolean {
     if (isAdmin) return true;

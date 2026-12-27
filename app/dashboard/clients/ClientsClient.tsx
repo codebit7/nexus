@@ -89,12 +89,14 @@ export default function ClientsClient({ initialClients, totalClients, projects: 
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  useEffect(() => {
+  const [previousInitialData, setPreviousInitialData] = useState({ initialClients, totalClients, initialProjects });
+  if (previousInitialData.initialClients !== initialClients || previousInitialData.totalClients !== totalClients || previousInitialData.initialProjects !== initialProjects) {
+    setPreviousInitialData({ initialClients, totalClients, initialProjects });
     setClients(initialClients);
     setTotal(totalClients);
     setProjects(initialProjects);
     setCurrentPage(0);
-  }, [initialClients, totalClients, initialProjects]);
+  }
 
   const fetchPage = useCallback(async (page: number) => {
     setLoading(true);

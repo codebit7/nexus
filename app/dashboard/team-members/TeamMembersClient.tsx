@@ -286,10 +286,6 @@ function AddMemberModal({
     }
   }, [state.success]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!open) setSelectedProjects([]);
-  }, [open]);
-
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="
@@ -387,11 +383,6 @@ function EditMemberModal({
 
   const [selectedProjects, setSelectedProjects] = useState<string[]>(currentProjectIds);
   const [role, setRole] = useState<string>(member?.user_role ?? "member");
-
-  useEffect(() => {
-    setSelectedProjects(currentProjectIds);
-    setRole(member?.user_role ?? "member");
-  }, [member?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (state.success) onSuccess(state);
@@ -617,11 +608,13 @@ export default function TeamMembersClient({
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  useEffect(() => {
+  const [previousInitialData, setPreviousInitialData] = useState({ initialMembers, initialTotal });
+  if (previousInitialData.initialMembers !== initialMembers || previousInitialData.initialTotal !== initialTotal) {
+    setPreviousInitialData({ initialMembers, initialTotal });
     setMembers(initialMembers);
     setTotal(initialTotal);
     setCurrentPage(0);
-  }, [initialMembers, initialTotal]);
+  }
 
   const fetchPage = useCallback(async (page: number) => {
     setLoading(true);

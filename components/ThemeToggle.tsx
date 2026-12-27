@@ -2,7 +2,6 @@
 
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
-import { useEffect, useState } from "react";
 
 interface ThemeToggleProps {
   /** 'button' = compact icon button; 'nav' = full-width nav row with label */
@@ -12,10 +11,7 @@ interface ThemeToggleProps {
 
 export function ThemeToggle({ variant = "button", className = "" }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  const isDark = mounted ? resolvedTheme === "dark" : true;
+  const isDark = resolvedTheme !== "light";
   const next = isDark ? "light" : "dark";
   const Icon = isDark ? Sun : Moon;
   const label = isDark ? "Light mode" : "Dark mode";

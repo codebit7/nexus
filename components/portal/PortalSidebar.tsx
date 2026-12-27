@@ -69,11 +69,11 @@ function SidebarSection({ label, children }: { label: string; children: React.Re
 
 export function PortalSidebar({ clientName }: PortalSidebarProps) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  return <PortalSidebarContent key={pathname} clientName={clientName} pathname={pathname} />;
+}
 
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
+function PortalSidebarContent({ clientName, pathname }: PortalSidebarProps & { pathname: string }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (mobileMenuOpen) {
@@ -90,7 +90,7 @@ export function PortalSidebar({ clientName }: PortalSidebarProps) {
     };
   }, [mobileMenuOpen]);
 
-  const toggleMenu = useCallback(() => setMobileMenuOpen((v) => !v), []);
+  const toggleMenu = useCallback(() => setMobileMenuOpen((isOpen) => !isOpen), []);
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(href + "/");

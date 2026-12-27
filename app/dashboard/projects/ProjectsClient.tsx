@@ -94,12 +94,6 @@ function NewProjectDialog({ open, onOpenChange, clients, onSuccess }: NewProject
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    setName(""); setClientId(""); setStatus("active");
-    setDeadline(""); setTotalValue(""); setNameError(""); setSubmitError(null);
-  }, [open]);
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) { setNameError("Name is required"); return; }
@@ -337,12 +331,14 @@ export default function ProjectsClient({
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  useEffect(() => {
+  const [previousInitialData, setPreviousInitialData] = useState({ initialProjects, totalProjects, initialTaskCounts });
+  if (previousInitialData.initialProjects !== initialProjects || previousInitialData.totalProjects !== totalProjects || previousInitialData.initialTaskCounts !== initialTaskCounts) {
+    setPreviousInitialData({ initialProjects, totalProjects, initialTaskCounts });
     setProjects(initialProjects);
     setTotal(totalProjects);
     setTaskCounts(initialTaskCounts);
     setCurrentPage(0);
-  }, [initialProjects, totalProjects, initialTaskCounts]);
+  }
 
   const fetchPage = useCallback(async (page: number) => {
     setLoading(true);
@@ -647,6 +643,7 @@ export default function ProjectsClient({
       </div>
 
       <NewProjectDialog
+        key={newProjectOpen ? "open" : "closed"}
         open={newProjectOpen}
         onOpenChange={setNewProjectOpen}
         clients={clients}
