@@ -42,3 +42,7 @@ Names and validation are implementation details; inspect the action before chang
 ## Related docs
 
 [Architecture](02-architecture.md) · [Database and RLS](03-database.md)
+
+## MCP tools
+
+`GET`, `POST`, and `DELETE /api/mcp` serve the stateless Streamable HTTP MCP endpoint. Requests require a verified team session or bearer token with an active organization. The project read tools are `list_projects` (organization-scoped, assignment-filtered for members, paginated, and optionally filtered by status), `get_project`, and `get_project_progress`. Project detail and progress reads use the MCP resource authorizer; progress counts tasks with status `done` and reports 0% when a project has no tasks.
