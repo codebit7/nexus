@@ -6,6 +6,7 @@ import { createTask } from "@/lib/db/tasks";
 import { getCallerOrgId } from "@/lib/db/team-members";
 import { createTaskStatus, deleteTaskStatus, getTaskStatuses, type TaskStatusRow } from "@/lib/db/task-statuses";
 import type { Task, TaskInsert, TaskStatus } from "@/lib/types";
+import { addAssigneeToProject, taskStatusError } from "@/lib/application/tasks/write-rules";
 
 export async function createTaskAction(
   payload: Omit<TaskInsert, "org_id">
@@ -38,14 +39,9 @@ export async function createTaskAction(
 
   const task = await createTask({ ...payload, org_id });
 
-  // Auto-add assignee to project_members so they can see this task
+    // Auto-add assignee to project_members so they can see this task
   if (payload.assignee_id && payload.project_id) {
-    await (supabaseAdmin as any)
-      .from("project_members")
-      .upsert(
-        { project_id: payload.project_id, member_id: payload.assignee_id, org_id },
-        { onConflict: "project_id,member_id", ignoreDuplicates: true }
-      );
+    await addAssigneeToProject(supabaseAdmin, org_id, payload.project_id, payload.assignee_id);
   }
 
   revalidatePath("/dashboard", "layout");
@@ -74,27 +70,8 @@ export async function updateTaskStatusAction(
       return { error: "Task not found" };
     }
 
-    // Verify the target status is in-scope for the task's project: either
-    // an org-wide status (project_id IS NULL) or scoped to the same project.
-    const { data: targetStatus, error: statusErr } = await (supabaseAdmin as any)
-      .from("task_statuses")
-      .select("project_id")
-      .eq("org_id", orgId)
-      .eq("slug", status)
-      .maybeSingle();
-
-    if (statusErr) {
-      return { error: `Failed to load status: ${statusErr.message}` };
-    }
-    if (!targetStatus) {
-      return { error: "Status not found" };
-    }
-    if (
-      targetStatus.project_id !== null &&
-      targetStatus.project_id !== task.project_id
-    ) {
-      return { error: "Status is not valid for this task's project" };
-    }
+    const statusProblem = await taskStatusError(supabaseAdmin, orgId, status, task.project_id);
+    if (statusProblem) return { error: statusProblem };
 
     const { data, error } = await supabaseAdmin
       .from("tasks")
