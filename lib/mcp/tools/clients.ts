@@ -49,7 +49,7 @@ async function database(): Promise<any> {
   return supabaseAdmin;
 }
 
-async function getAssignedClientIds(orgId: string, memberId: string): Promise<string[]> {
+export async function getAssignedClientIds(orgId: string, memberId: string): Promise<string[]> {
   const supabase = await database();
   const clientIds = new Set<string>();
   let offset = 0;
