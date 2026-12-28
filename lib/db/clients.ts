@@ -3,6 +3,7 @@ import { supabaseAdmin } from '../supabase-admin';
 import { createSupabaseServerClient } from '../supabase-server';
 import { getCallerOrgId } from './team-members';
 import type { Client, ClientInsert, ClientUpdate } from '../types';
+import { clientSearchFilter } from '../application/clients/search';
 
 // Lightweight type for sidebar/list views — excludes portal_password
 export type ClientListItem = Pick<Client, 'id' | 'name' | 'email' | 'status' | 'monthly_rate' | 'project_type' | 'start_date'>;
@@ -87,13 +88,8 @@ export async function getClientsForSidebar(pageSize: number = 5, search?: string
     .order('created_at', { ascending: false })
     .range(from, to);
 
-  if (search && search.trim()) {
-    // Strip PostgREST filter specials so user input can't inject extra filter clauses.
-    const safe = search.trim().replace(/[,()\\*]/g, '');
-    if (safe) {
-      query = query.or(`name.ilike.%${safe}%,email.ilike.%${safe}%`);
-    }
-  }
+   const searchFilter = clientSearchFilter(search);
+  if (searchFilter) query = query.or(searchFilter);
 
   const { data, error } = await query;
   if (error) throw new Error(`Failed to fetch clients for sidebar: ${error.message}`);
