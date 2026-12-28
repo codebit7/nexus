@@ -2,6 +2,7 @@
 import { supabaseAdmin } from '../supabase-admin';
 import { createSupabaseServerClient } from '../supabase-server';
 import { getCallerOrgId } from './team-members';
+import { memberTaskFilter } from '../application/tasks/member-visibility';
 import type { Task, TaskInsert, TaskUpdate, TeamMember, Comment, ProjectFile } from '../types';
 // TeamMember used by TaskWithAssignee
 
@@ -280,9 +281,7 @@ export async function getTasksWithAssigneesByMember(memberId: string): Promise<T
   const { data, error } = await supabase
     .from('tasks')
     .select('*, assignee:team_members!tasks_assignee_id_fkey(id, name, avatar_url, role), comments(count)')
-    .or(ids.length > 0
-      ? `assignee_id.eq.${encodeURIComponent(memberId)},project_id.in.(${ids.map(id => encodeURIComponent(id)).join(',')})`
-      : `assignee_id.eq.${encodeURIComponent(memberId)}`)
+    .or(memberTaskFilter(memberId, ids))
     .order('created_at', { ascending: false });
 
   if (error) throw new Error(`Failed to fetch tasks for member: ${error.message}`);
@@ -300,9 +299,7 @@ export async function getRecentTasksWithAssigneesByMember(
   const { data, error } = await supabase
     .from('tasks')
     .select('*, assignee:team_members!tasks_assignee_id_fkey(id, name, avatar_url, role)')
-    .or(ids.length > 0
-      ? `assignee_id.eq.${encodeURIComponent(memberId)},project_id.in.(${ids.map(id => encodeURIComponent(id)).join(',')})`
-      : `assignee_id.eq.${encodeURIComponent(memberId)}`)
+    .or(memberTaskFilter(memberId, ids))
     .order('created_at', { ascending: false })
     .limit(limit);
 
@@ -323,9 +320,7 @@ export async function getTaskStatsByMember(memberId: string): Promise<{
   const { data, error } = await supabase
     .from('tasks')
     .select('id, status, due_date')
-    .or(ids.length > 0
-      ? `assignee_id.eq.${encodeURIComponent(memberId)},project_id.in.(${ids.map(id => encodeURIComponent(id)).join(',')})`
-      : `assignee_id.eq.${encodeURIComponent(memberId)}`);
+    .or(memberTaskFilter(memberId, ids));
 
   if (error) throw new Error(`Failed to fetch task stats for member: ${error.message}`);
 

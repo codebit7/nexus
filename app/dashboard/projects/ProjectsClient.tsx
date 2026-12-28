@@ -1,5 +1,6 @@
 "use client";
 
+import { calculateProgress } from "@/lib/application/projects/progress";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -368,7 +369,7 @@ export default function ProjectsClient({
   const activeProjects = projects.filter(p => p.status === "active" || p.status === "in_progress").length;
   const totalTasks = Object.values(taskCounts).reduce((sum, counts) => sum + counts.total, 0);
   const completedTasks = Object.values(taskCounts).reduce((sum, counts) => sum + counts.done, 0);
-  const overallProgress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+  const overallProgress = calculateProgress(completedTasks, totalTasks);
 
   // createProjectAction already revalidated server-side, so re-fetching the page
   // and then refreshing the route were both duplicates the user waited through.
@@ -539,7 +540,7 @@ export default function ProjectsClient({
                       const counts = taskCounts[project.id];
                       const total = counts?.total ?? 0;
                       const done = counts?.done ?? 0;
-                      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                      const pct = calculateProgress(done, total);
                       const isOverdue = project.deadline && new Date(project.deadline) < today && project.status !== "completed";
 
                       return (

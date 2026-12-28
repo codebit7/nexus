@@ -34,7 +34,7 @@ export default async function ProjectsPage() {
 
   const projects = projectsResult.data;
   const totalProjects = projectsResult.total;
-
+       
   // For task counts: admin gets all, member gets only their projects
   const projectIds = projects.map((p) => p.id);
   const [clients, taskCounts] = await Promise.all([
