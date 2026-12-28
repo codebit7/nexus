@@ -1,5 +1,6 @@
 "use client";
 
+import { calculateProgress, countCompletedTasks } from "@/lib/application/projects/progress";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -374,9 +375,9 @@ export default function ProjectDetailClient({
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const isOverdue = project?.deadline && new Date(project.deadline) < today && project.status !== "completed";
-  const doneTasks = tasks.filter((t) => t.status === "done").length;
+  const doneTasks = countCompletedTasks(tasks);
   const totalTasks = tasks.length;
-  const progressPercent = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  const progressPercent = calculateProgress(doneTasks, totalTasks);
 
   return (
     <div className="flex flex-col h-full bg-[var(--bg-page)]">

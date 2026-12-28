@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import type { McpContext } from './context.ts';
 import { registerMcpCapabilities } from './registry.ts';
 import { registerProjectTools } from './tools/projects.ts';
+import { registerTaskTools } from './tools/tasks.ts';
 
 export function createMcpServer(context?: McpContext): McpServer {
   const server = new McpServer({
@@ -9,7 +10,10 @@ export function createMcpServer(context?: McpContext): McpServer {
     version: '0.1.0',
   });
   if (context) {
-    registerMcpCapabilities(server, [(target) => registerProjectTools(target, context)]);
+    registerMcpCapabilities(server, [
+      (target) => registerProjectTools(target, context),
+      (target) => registerTaskTools(target, context),
+    ]);
   }
   return server;
 }
