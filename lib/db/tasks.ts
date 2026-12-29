@@ -5,6 +5,7 @@ import { getCallerOrgId } from './team-members';
 import { memberTaskFilter } from '../application/tasks/member-visibility';
 import type { Task, TaskInsert, TaskUpdate, TeamMember, Comment, ProjectFile } from '../types';
 // TeamMember used by TaskWithAssignee
+import { addAssigneeToProject } from '../application/tasks/write-rules';
 
 export type CommentWithAuthor = Comment & {
   author_name: string | null;
@@ -196,14 +197,9 @@ export async function updateTask(id: string, updates: TaskUpdate): Promise<Task>
 
   if (error) throw new Error(`Failed to update task ${id}: ${error.message}`);
 
-  // Auto-add new assignee to project_members so they can see this task
+   // Auto-add new assignee to project_members so they can see this task
   if (updates.assignee_id && data.project_id && data.org_id) {
-    await (supabaseAdmin as any)
-      .from('project_members')
-      .upsert(
-        { project_id: data.project_id, member_id: updates.assignee_id, org_id: data.org_id },
-        { onConflict: 'project_id,member_id', ignoreDuplicates: true }
-      );
+    await addAssigneeToProject(supabaseAdmin, data.org_id, data.project_id, updates.assignee_id);
   }
 
   return data;

@@ -1,5 +1,7 @@
+
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 
@@ -9,9 +11,20 @@ interface ThemeToggleProps {
   className?: string;
 }
 
-export function ThemeToggle({ variant = "button", className = "" }: ThemeToggleProps) {
+export function ThemeToggle({
+  variant = "button",
+  className = "",
+}: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme !== "light";
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Use a consistent theme during SSR and the first client render.
+  const isDark = mounted && resolvedTheme === "dark";
+
   const next = isDark ? "light" : "dark";
   const Icon = isDark ? Sun : Moon;
   const label = isDark ? "Light mode" : "Dark mode";
@@ -29,9 +42,11 @@ export function ThemeToggle({ variant = "button", className = "" }: ThemeToggleP
           className,
         ].join(" ")}
         aria-label={`Switch to ${next} mode`}
-        suppressHydrationWarning
       >
-        <Icon size={15} className="flex-shrink-0 text-[var(--text-faint)] group-hover:text-[var(--text-muted)]" />
+        <Icon
+          size={15}
+          className="flex-shrink-0 text-[var(--text-faint)] group-hover:text-[var(--text-muted)]"
+        />
         {label}
       </button>
     );
@@ -51,7 +66,6 @@ export function ThemeToggle({ variant = "button", className = "" }: ThemeToggleP
       ].join(" ")}
       aria-label={`Switch to ${next} mode`}
       title={label}
-      suppressHydrationWarning
     >
       <Icon size={15} />
     </button>

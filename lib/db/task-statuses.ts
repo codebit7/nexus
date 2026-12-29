@@ -1,6 +1,7 @@
 'use server';
 import { supabaseAdmin } from '../supabase-admin';
 import { getCallerOrgId } from './team-members';
+import { landingStatus } from '../application/tasks/write-rules';
 
 export interface TaskStatusRow {
   id: string;
@@ -69,8 +70,6 @@ export async function getTaskStatuses(
 }
 
 /** Fallback when a workspace somehow has no statuses at all. Matches the first
- *  slug in DEFAULT_STATUSES. */
-const FALLBACK_STATUS = 'todo';
 
 /**
  * Slug of the first column on a project's board — where a newly created task
@@ -88,22 +87,8 @@ export async function resolveLandingStatus(
   orgId: string,
   projectId: string
 ): Promise<string> {
-  const { data, error } = await (supabaseAdmin as any)
-    .from('task_statuses')
-    .select('slug, position, project_id')
-    .eq('org_id', orgId)
-    .order('position', { ascending: true });
-
-  if (error || !data) return FALLBACK_STATUS;
-
-  // Board columns = org-wide statuses plus the ones scoped to this project.
-  // Filtered here rather than with a PostgREST .or() string, which is not
-  // parameterised and would need the id sanitised before interpolation.
-  const onThisBoard = (data as { slug: string; project_id: string | null }[]).find(
-    (s) => s.project_id === null || s.project_id === projectId
-  );
-
-  return onThisBoard?.slug ?? FALLBACK_STATUS;
+    return landingStatus(supabaseAdmin, orgId, projectId);
+ 
 }
 
 /** Ensure default statuses exist for an org (called during signup). Org-wide. */
