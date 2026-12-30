@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "test:mcp": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/mcp/foundation.test.mjs tests/mcp/transport.test.mjs tests/mcp/context.test.mjs tests/mcp/permissions.test.mjs tests/mcp/organisation.test.mjs tests/mcp/authorization.test.mjs tests/mcp/projects.test.mjs tests/mcp/tasks.test.mjs tests/mcp/clients.test.mjs tests/mcp/invoices.test.mjs tests/mcp/task-writes.test.mjs tests/mcp/meeting-notes.test.mjs",
+    "test:mcp": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/mcp/foundation.test.mjs tests/mcp/transport.test.mjs tests/mcp/context.test.mjs tests/mcp/permissions.test.mjs tests/mcp/organisation.test.mjs tests/mcp/authorization.test.mjs tests/mcp/projects.test.mjs tests/mcp/tasks.test.mjs tests/mcp/clients.test.mjs tests/mcp/invoices.test.mjs tests/mcp/task-writes.test.mjs tests/mcp/meeting-notes.test.mjs tests/mcp/oauth.test.mjs",
     "preview:emails": "npx tsx scripts/preview-emails.ts"
   },
   "dependencies": {

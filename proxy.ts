@@ -16,7 +16,7 @@ function withSecurityHeaders(response: NextResponse): NextResponse {
 /* ── Route classification ─────────────────────────────────────────────────── */
 const KNOWN_PREFIXES = [
   '/api', '/auth', '/login', '/signup', '/setup-org', '/forgot-password',
-  '/portal', '/dashboard', '/_next', '/favicon.ico',
+  '/portal', '/dashboard', '/_next', '/favicon.ico', '/oauth',
   '/brand_assets',
 ];
 
