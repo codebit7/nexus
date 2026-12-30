@@ -7,6 +7,8 @@ export interface McpContext {
   memberId: string;
   orgId: string;
   userRole: string | null;
+  clientId?: string;
+  scopes?: string[];
 }
 
 export class McpAuthenticationError extends Error {
@@ -36,6 +38,11 @@ export interface McpContextDependencies {
   getCookieUser: () => Promise<AuthUser | null>;
   getMemberByUserId: (userId: string) => Promise<Member | null>;
   now?: () => number;
+  authorizeToken?: (
+    token: string,
+    identity: { userId: string; orgId: string },
+    request: Request,
+  ) => Promise<{ clientId?: string; scopes?: string[] }>;
 }
 
 const defaultDependencies: McpContextDependencies = {
@@ -63,17 +70,29 @@ const defaultDependencies: McpContextDependencies = {
       .maybeSingle();
     return error ? null : data;
   },
+    async authorizeToken(token, identity, request) {
+    const { validateMcpToken } = await import('../oauth/validate-token.ts');
+    const { grantRepository } = await import('../oauth/grants.ts');
+    const { protectedResourceMetadata } = await import('../oauth/metadata.ts');
+    return validateMcpToken(token, identity, {
+      resource: protectedResourceMetadata(request).resource,
+      allowSessionTokens: process.env.MCP_ALLOW_SESSION_TOKENS === 'true',
+      findGrant: grantRepository.find,
+    });
+  },
 };
 
 export function createMcpContextResolver(dependencies: McpContextDependencies) {
   return async function resolveContext(request: Request): Promise<McpContext> {
     const authorization = request.headers.get('authorization');
     let user: AuthUser | null;
+    let token: string | undefined;
 
     if (authorization !== null) {
       const match = /^Bearer ([A-Za-z0-9._~+/-]+=*)$/i.exec(authorization);
       if (!match) throw new McpAuthenticationError();
-      user = await dependencies.verifyBearerToken(match[1]).catch(() => null);
+      token = match[1];
+      user = await dependencies.verifyBearerToken(token).catch(() => null);
     } else {
       user = await dependencies.getCookieUser().catch(() => null);
     }
@@ -86,8 +105,13 @@ export function createMcpContextResolver(dependencies: McpContextDependencies) {
 
     const member = await dependencies.getMemberByUserId(user.id).catch(() => null);
     if (!member?.id || !member.org_id) throw new McpAuthenticationError(403);
+    
+    const access = token && dependencies.authorizeToken
+      ? await dependencies.authorizeToken(token, { userId: user.id, orgId: member.org_id }, request)
+      : {};
 
     return {
+      ...access,
       userId: user.id,
       email: user.email,
       memberId: member.id,

@@ -7,5 +7,5 @@ export async function getMembership(userId: string) {
     .eq('id', userId)
     .maybeSingle();
   if (!data?.org_id) return null;
-  return { role: data.user_role as string, organisation: (data.organisations?.name ?? 'your workspace') as string };
+    return { orgId: data.org_id as string, role: data.user_role as string, organisation: (data.organisations?.name ?? 'your workspace') as string };
 }
