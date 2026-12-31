@@ -7,6 +7,7 @@ import { registerClientTools } from './tools/clients.ts';
 import { registerInvoiceTools } from './tools/invoices.ts';
 import { registerTaskWriteTools } from './tools/task-writes.ts';
 import { registerMeetingNoteTools } from './tools/meeting-notes.ts';
+import { scopedServer } from '../oauth/scoped-server.ts';
 
 export function createMcpServer(context?: McpContext): McpServer {
   const server = new McpServer({
@@ -15,12 +16,12 @@ export function createMcpServer(context?: McpContext): McpServer {
   });
   if (context) {
     registerMcpCapabilities(server, [
-      (target) => registerProjectTools(target, context),
-      (target) => registerTaskTools(target, context),
-      (target) => registerClientTools(target, context),
-      (target) => registerInvoiceTools(target, context),
-      (target) => registerTaskWriteTools(target, context),
-      (target) => registerMeetingNoteTools(target, context),
+            (target) => registerProjectTools(scopedServer(target, context.scopes), context),
+      (target) => registerTaskTools(scopedServer(target, context.scopes), context),
+      (target) => registerClientTools(scopedServer(target, context.scopes), context),
+      (target) => registerInvoiceTools(scopedServer(target, context.scopes), context),
+      (target) => registerTaskWriteTools(scopedServer(target, context.scopes), context),
+      (target) => registerMeetingNoteTools(scopedServer(target, context.scopes), context),
     ]);
   }
   return server;
