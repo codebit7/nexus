@@ -18,7 +18,7 @@ const dueDateSchema = z.iso.date().describe('Due date (YYYY-MM-DD).');
 export const createTaskInputSchema = z.object({
   title: titleSchema,
   description: descriptionSchema.optional(),
-  projectId: identifierSchema.optional().describe('Project for the task. Required for team members.'),
+  projectId: identifierSchema.describe('Project for the task.'),
   assigneeId: identifierSchema.optional().describe('Team member to assign. Members can only assign themselves.'),
   status: statusSchema.optional(),
   priority: prioritySchema.optional(),

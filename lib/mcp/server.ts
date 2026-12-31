@@ -6,6 +6,7 @@ import { registerTaskTools } from './tools/tasks.ts';
 import { registerClientTools } from './tools/clients.ts';
 import { registerInvoiceTools } from './tools/invoices.ts';
 import { registerTaskWriteTools } from './tools/task-writes.ts';
+import { registerMeetingNoteTools } from './tools/meeting-notes.ts';
 
 export function createMcpServer(context?: McpContext): McpServer {
   const server = new McpServer({
@@ -19,6 +20,7 @@ export function createMcpServer(context?: McpContext): McpServer {
       (target) => registerClientTools(target, context),
       (target) => registerInvoiceTools(target, context),
       (target) => registerTaskWriteTools(target, context),
+      (target) => registerMeetingNoteTools(target, context),
     ]);
   }
   return server;
