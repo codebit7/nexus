@@ -3,6 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { McpAuthenticationError, resolveMcpContext } from './context.ts';
 import type { McpContext } from './context.ts';
 import { createMcpServer } from './server.ts';
+import { bearerChallenge } from '../oauth/metadata.ts';
 
 const maxRequestBodySize = 64 * 1024;
 
@@ -20,7 +21,10 @@ export function createMcpRequestHandler(
       context = await contextResolver(request);
     } catch (error) {
       if (error instanceof McpAuthenticationError) {
-        return new Response(null, { status: error.statusCode });
+            return new Response(null, {
+          status: error.statusCode,
+          ...(error.statusCode === 401 ? { headers: { 'www-authenticate': bearerChallenge(request) } } : {}),
+        });
       }
       return new Response(null, { status: 500 });
     }
