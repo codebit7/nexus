@@ -2,7 +2,7 @@
 
 Read this first. It replaces re-reading the whole project. Source code and migrations still win if they disagree. Update the Status and Change log sections after every issue.
 
-Last updated: 30 December 2026, after #112.
+Last updated: 30 December 2026, after #113.
 
 ## Stack and commands
 - Next.js 16 App Router (`--webpack`), React 19, TypeScript, Tailwind, Supabase (Auth, Postgres, Storage), Zod 4.
@@ -52,6 +52,9 @@ Shared rules live in `lib/application/` (project progress, client search, task v
 - Env: `NEXT_PUBLIC_SITE_URL`, `MCP_ALLOW_SESSION_TOKENS` (local only).
 - Details: `docs/mcp/oauth.md`, `docs/mcp/token-lifecycle.md`.
 
+## Connections page (#113)
+`app/dashboard/settings/integrations/mcp/`, `components/mcp/`, logic in `lib/oauth/connections.ts`. Linked from `SettingsClient.tsx`. See `docs/mcp/connections.md`.
+
 ## Database
 Tables: organisations, team_members, projects, project_members, tasks, task_statuses, tags, task_tags, comments, files, clients, invoices, meeting_notes, integration_keys, rate_limit_counters, mcp_grants.
 
@@ -66,7 +69,8 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 | #101–#110 | Implemented with tests |
 | #111 | Implemented. Sign-in reported working by the owner; not independently verified |
 | #112 | Implemented, unit tested. Not yet run against a live Supabase project |
-| #113–#117 | Not started |
+| #113 | Implemented, unit tested. Not yet run against a live Supabase project |
+| #114–#117 | Not started |
 
 ## Open risks
 - Supabase may let an OAuth client token call its own account endpoints (password, MFA): https://github.com/supabase/auth/issues/2877. Nexus cannot block this. Recheck before production.
@@ -76,7 +80,6 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 ## Next issues: what to upload besides this file
 | Issue | Files | Notes |
 |---|---|---|
-| #113 connections UI | `app/dashboard/settings/` (all), `components/ui/`, `lib/oauth/`, `app/oauth/consent/`, `proxy.ts` | Use `revokeMcpConnection(supabase.auth.oauth, userId, clientId)`. Add a list method to `McpGrantRepository`. |
 | #114 resources | `lib/mcp/`, `lib/security/`, `lib/application/` | Resources must respect scopes; `scopedServer` only forwards `registerTool`. |
 | #115 prompts | same as #114 | Same `scopedServer` note for `registerPrompt`. |
 | #116 audit and limits | `lib/mcp/`, `lib/rate-limit.ts`, `supabase/migrations/` | Key limits by `clientId`, `userId`, `orgId`. |
@@ -86,3 +89,5 @@ Always include `package.json` and the matching tests. Editing a file needs that 
 
 ## Change log
 - #112: grants table, token hook, scopes, audience and revocation checks, consent checkboxes.
+- #113: connections page with revocation.
+- Connections page: setup guide, permission switches, last use, redirect host (migration 20261231000000).

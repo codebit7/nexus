@@ -15,12 +15,14 @@ export type NewMcpGrant = {
   orgId: string;
   resource: string;
   scopes: McpScope[];
+  redirectUri?: string | null;
 };
 
 export interface McpGrantRepository {
   find(userId: string, clientId: string): Promise<McpGrant | null>;
   save(grant: NewMcpGrant): Promise<void>;
   revoke(userId: string, clientId: string): Promise<boolean>;
+  markUsed?(userId: string, clientId: string): Promise<void>;
 }
 
 async function grantsTable(): Promise<any> {
@@ -52,6 +54,7 @@ export const grantRepository: McpGrantRepository = {
       org_id: grant.orgId,
       resource: grant.resource,
       scopes: grant.scopes,
+      redirect_uri: grant.redirectUri ?? null,
       approved_at: new Date().toISOString(),
       revoked_at: null,
     }, { onConflict: 'user_id,client_id' });
@@ -65,6 +68,15 @@ export const grantRepository: McpGrantRepository = {
       .select('client_id');
     if (error) throw new Error('Could not revoke the MCP grant');
     return Boolean(data?.length);
+  },
+  /** At most one write every five minutes per connection. */
+  async markUsed(userId, clientId) {
+    const stale = new Date(Date.now() - 5 * 60_000).toISOString();
+    await (await grantsTable())
+      .update({ last_used_at: new Date().toISOString() })
+      .eq('user_id', userId)
+      .eq('client_id', clientId)
+      .or(`last_used_at.is.null,last_used_at.lt."${stale}"`);
   },
 };
 
@@ -91,6 +103,7 @@ export async function recordConsent(
     clientId: data.client.id,
     clientName: data.client.name || 'Unnamed application',
     resource: mcpResource(),
+    redirectUri: data.redirect_uri ?? null,
     scopes,
   });
 }

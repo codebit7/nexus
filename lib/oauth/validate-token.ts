@@ -17,7 +17,7 @@ function readClaims(token: string): Record<string, unknown> {
 export async function validateMcpToken(
   token: string,
   identity: { userId: string; orgId: string },
-  options: { resource: string; allowSessionTokens: boolean; findGrant: McpGrantRepository['find'] },
+  options: { resource: string; allowSessionTokens: boolean; findGrant: McpGrantRepository['find']; markUsed?: McpGrantRepository['markUsed'] },
 ): Promise<McpTokenAccess> {
   const claims = readClaims(token);
 
@@ -40,6 +40,9 @@ export async function validateMcpToken(
   if (typeof claims.iat !== 'number' || !(claims.iat + CLOCK_SKEW_SECONDS >= approved)) {
     throw new McpAuthenticationError();
   }
+
+  // Activity tracking must never fail a valid request.
+  await options.markUsed?.(identity.userId, claims.client_id).catch(() => {});
 
   return { clientId: claims.client_id, scopes: grant.scopes };
 }
