@@ -20,6 +20,7 @@ import {
   Settings as SettingsIcon
 } from 'lucide-react';
 import { updateProfileAction, updatePasswordAction, deleteWorkspaceAction, uploadAvatarAction, type SettingsState, type DeleteWorkspaceState } from './actions';
+import { IntegrationCard } from '@/components/mcp/integration-card';
 
 interface SettingsClientProps {
   initialName:      string;
@@ -417,6 +418,8 @@ export default function SettingsClient({ initialName, initialAvatarUrl, userRole
               </form>
             </div>
           </div>
+
+          <IntegrationCard />
 
           {/* Danger Zone - Workspace Owner Only */}
           {isOwner && (

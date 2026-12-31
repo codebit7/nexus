@@ -78,6 +78,7 @@ const defaultDependencies: McpContextDependencies = {
       resource: protectedResourceMetadata(request).resource,
       allowSessionTokens: process.env.MCP_ALLOW_SESSION_TOKENS === 'true',
       findGrant: grantRepository.find,
+      markUsed: grantRepository.markUsed,
     });
   },
 };
