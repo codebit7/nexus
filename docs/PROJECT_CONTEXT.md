@@ -58,6 +58,9 @@ Shared rules live in `lib/application/` (project progress, client search, task v
 ## Resources (#114)
 `lib/mcp/resources/` (`shared.ts`, `projects.ts`, `tasks.ts`, `team.ts`), guarded by `mcp:read`. See `docs/mcp/resources.md`.
 
+## Prompts (#115)
+`lib/mcp/prompts/index.ts`, data from `lib/application/workflows/project-data.ts`, guarded by `mcp:read`. See `docs/mcp/prompts.md`.
+
 ## Database
 Tables: organisations, team_members, projects, project_members, tasks, task_statuses, tags, task_tags, comments, files, clients, invoices, meeting_notes, integration_keys, rate_limit_counters, mcp_grants.
 
@@ -74,7 +77,8 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 | #112 | Implemented, unit tested. Not yet run against a live Supabase project |
 | #113 | Implemented, unit tested. Not yet run against a live Supabase project |
 | #114 | Implemented, unit tested. Not yet run with a live client |
-| #115–#117 | Not started |
+| #115 | Implemented, unit tested. Not yet run with a live client |
+| #116–#117 | Not started |
 
 ## Open risks
 - Supabase may let an OAuth client token call its own account endpoints (password, MFA): https://github.com/supabase/auth/issues/2877. Nexus cannot block this. Recheck before production.
@@ -84,7 +88,6 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 ## Next issues: what to upload besides this file
 | Issue | Files | Notes |
 |---|---|---|
-| #115 prompts | same as #114 | Same `scopedServer` note for `registerPrompt`. |
 | #116 audit and limits | `lib/mcp/`, `lib/rate-limit.ts`, `supabase/migrations/` | Key limits by `clientId`, `userId`, `orgId`. |
 | #117 release | whole project | Review every acceptance criterion. |
 
@@ -95,3 +98,4 @@ Always include `package.json` and the matching tests. Editing a file needs that 
 - #113: connections page with revocation.
 - Connections page: setup guide, permission switches, last use, redirect host (migration 20261231000000).
 - #114: project, task and team resources.
+- #115: four read-only prompts.
