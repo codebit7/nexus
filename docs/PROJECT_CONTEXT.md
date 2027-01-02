@@ -55,6 +55,9 @@ Shared rules live in `lib/application/` (project progress, client search, task v
 ## Connections page (#113)
 `app/dashboard/settings/integrations/mcp/`, `components/mcp/`, logic in `lib/oauth/connections.ts`. Linked from `SettingsClient.tsx`. See `docs/mcp/connections.md`.
 
+## Resources (#114)
+`lib/mcp/resources/` (`shared.ts`, `projects.ts`, `tasks.ts`, `team.ts`), guarded by `mcp:read`. See `docs/mcp/resources.md`.
+
 ## Database
 Tables: organisations, team_members, projects, project_members, tasks, task_statuses, tags, task_tags, comments, files, clients, invoices, meeting_notes, integration_keys, rate_limit_counters, mcp_grants.
 
@@ -70,7 +73,8 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 | #111 | Implemented. Sign-in reported working by the owner; not independently verified |
 | #112 | Implemented, unit tested. Not yet run against a live Supabase project |
 | #113 | Implemented, unit tested. Not yet run against a live Supabase project |
-| #114–#117 | Not started |
+| #114 | Implemented, unit tested. Not yet run with a live client |
+| #115–#117 | Not started |
 
 ## Open risks
 - Supabase may let an OAuth client token call its own account endpoints (password, MFA): https://github.com/supabase/auth/issues/2877. Nexus cannot block this. Recheck before production.
@@ -80,7 +84,6 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 ## Next issues: what to upload besides this file
 | Issue | Files | Notes |
 |---|---|---|
-| #114 resources | `lib/mcp/`, `lib/security/`, `lib/application/` | Resources must respect scopes; `scopedServer` only forwards `registerTool`. |
 | #115 prompts | same as #114 | Same `scopedServer` note for `registerPrompt`. |
 | #116 audit and limits | `lib/mcp/`, `lib/rate-limit.ts`, `supabase/migrations/` | Key limits by `clientId`, `userId`, `orgId`. |
 | #117 release | whole project | Review every acceptance criterion. |
@@ -91,3 +94,4 @@ Always include `package.json` and the matching tests. Editing a file needs that 
 - #112: grants table, token hook, scopes, audience and revocation checks, consent checkboxes.
 - #113: connections page with revocation.
 - Connections page: setup guide, permission switches, last use, redirect host (migration 20261231000000).
+- #114: project, task and team resources.
