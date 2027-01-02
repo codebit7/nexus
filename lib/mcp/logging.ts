@@ -3,6 +3,9 @@ export type McpLogLevel = 'debug' | 'info' | 'warn' | 'error';
 export const mcpLogMessages = {
   serverInitialized: 'MCP server initialized.',
   capabilitiesRegistered: 'MCP capabilities registered.',
+  authFailed: 'MCP authentication failed.',
+  rateLimited: 'MCP rate limit exceeded.',
+  auditWriteFailed: 'MCP audit entry could not be written.',
 } as const;
 
 export type McpLogEvent = keyof typeof mcpLogMessages;
