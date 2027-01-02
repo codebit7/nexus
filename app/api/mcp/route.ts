@@ -1,4 +1,4 @@
-import { handleMcpRequest } from '@/lib/mcp/transport';
+import { handleMcpRequest } from '@/lib/mcp/guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

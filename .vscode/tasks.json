@@ -137,6 +137,42 @@
 				"$tsc"
 			],
 			"group": "build"
+		},
+		{
+			"label": "Run TypeScript noEmit project diagnostics",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const ts=require('typescript');const path=require('path');const cwd=process.cwd();const cfg=ts.findConfigFile(cwd,ts.sys.fileExists,'tsconfig.json');if(!cfg){console.error('tsconfig.json not found');process.exit(2)}const raw=ts.readConfigFile(cfg,ts.sys.readFile);if(raw.error)process.exit(2);const parsed=ts.parseJsonConfigFileContent(raw.config,ts.sys,path.dirname(cfg),{noEmit:true},cfg);const ds=ts.getPreEmitDiagnostics(ts.createProgram(parsed.fileNames,parsed.options));const targets=['app/dashboard/settings/integrations/mcp/activity/page.tsx','components/mcp/activity-filters.tsx','components/mcp/activity-list.tsx','components/mcp/page-header.tsx','app/dashboard/settings/integrations/mcp/activity/loading.tsx'];const norm=p=>path.normalize(p).replace(/\\\\/g,'/');const set=new Set(targets.map(norm));const selected=ds.filter(d=>d.file&&set.has(norm(path.relative(cwd,d.file.fileName))));const fmt=d=>{const p=d.file&&d.start!=null?d.file.getLineAndCharacterOfPosition(d.start):null;return(d.file?norm(path.relative(cwd,d.file.fileName))+':'+(p?p.line+1+':'+(p.character+1):''):'project')+' TS'+d.code+' '+ts.flattenDiagnosticMessageText(d.messageText,' ')};console.log('PROJECT_DIAGNOSTICS='+ds.length);console.log('PROJECT_ERRORS='+ds.filter(d=>d.category===ts.DiagnosticCategory.Error).length);console.log('TARGET_DIAGNOSTICS='+selected.length);console.log('TARGET_ERRORS='+selected.filter(d=>d.category===ts.DiagnosticCategory.Error).length);selected.forEach(d=>console.log(fmt(d)));"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run TS API check",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const ts=require(\"typescript\"); const path=require(\"path\"); const cwd=process.cwd(); const cfg=ts.findConfigFile(cwd,ts.sys.fileExists,\"tsconfig.json\"); const raw=ts.readConfigFile(cfg,ts.sys.readFile); const parsed=ts.parseJsonConfigFileContent(raw.config,ts.sys,path.dirname(cfg),{noEmit:true},cfg); const ds=ts.getPreEmitDiagnostics(ts.createProgram(parsed.fileNames,parsed.options)); const targets=[\"app/dashboard/settings/integrations/mcp/activity/page.tsx\",\"components/mcp/activity-filters.tsx\",\"components/mcp/activity-list.tsx\",\"components/mcp/page-header.tsx\",\"app/dashboard/settings/integrations/mcp/activity/loading.tsx\"]; const norm=p=>path.normalize(p).replace(/\\\\/g,\"/\"); const set=new Set(targets.map(norm)); const selected=ds.filter(d=>d.file&&set.has(norm(path.relative(cwd,d.file.fileName)))); const fmt=d=>{ const p=d.file&&d.start!=null?d.file.getLineAndCharacterOfPosition(d.start):null; return (d.file?norm(path.relative(cwd,d.file.fileName))+\":\"+(p?p.line+1+\":\"+(p.character+1):\"\"):\"project\")+\" TS\"+d.code+\" \"+ts.flattenDiagnosticMessageText(d.messageText,\" \") }; console.log(\"PROJECT_DIAGNOSTICS=\"+ds.length); console.log(\"PROJECT_ERRORS=\"+ds.filter(d=>d.category===ts.DiagnosticCategory.Error).length); console.log(\"TARGET_DIAGNOSTICS=\"+selected.length); console.log(\"TARGET_ERRORS=\"+selected.filter(d=>d.category===ts.DiagnosticCategory.Error).length); selected.forEach(d=>console.log(fmt(d)));"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run TS API check 2",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const ts=require(`typescript`); const path=require(`path`); const cwd=process.cwd(); const cfg=ts.findConfigFile(cwd,ts.sys.fileExists,`tsconfig.json`); const raw=ts.readConfigFile(cfg,ts.sys.readFile); const parsed=ts.parseJsonConfigFileContent(raw.config,ts.sys,path.dirname(cfg),{noEmit:true},cfg); const ds=ts.getPreEmitDiagnostics(ts.createProgram(parsed.fileNames,parsed.options)); const targets=[`app/dashboard/settings/integrations/mcp/activity/page.tsx`,`components/mcp/activity-filters.tsx`,`components/mcp/activity-list.tsx`,`components/mcp/page-header.tsx`,`app/dashboard/settings/integrations/mcp/activity/loading.tsx`]; const norm=p=>p.split(path.sep).join(`/`); const set=new Set(targets.map(norm)); const selected=ds.filter(d=>d.file&&set.has(norm(path.relative(cwd,d.file.fileName)))); const fmt=d=>{ const p=d.file&&d.start!=null?d.file.getLineAndCharacterOfPosition(d.start):null; const loc=d.file?norm(path.relative(cwd,d.file.fileName))+`:`+(p?p.line+1+`: `+(p.character+1):``):`project`; return loc+` TS`+d.code+` `+ts.flattenDiagnosticMessageText(d.messageText,` `) }; console.log(`PROJECT_DIAGNOSTICS=`+ds.length); console.log(`PROJECT_ERRORS=`+ds.filter(d=>d.category===ts.DiagnosticCategory.Error).length); console.log(`TARGET_DIAGNOSTICS=`+selected.length); console.log(`TARGET_ERRORS=`+selected.filter(d=>d.category===ts.DiagnosticCategory.Error).length); selected.forEach(d=>console.log(fmt(d)));"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }

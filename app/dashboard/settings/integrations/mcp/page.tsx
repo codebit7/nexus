@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { ConnectedClients } from '@/components/mcp/connected-clients';
-import { McpPageHeader } from '@/components/mcp/page-header';
+import { McpPageHeader, ViewActivityLink } from '@/components/mcp/page-header';
 import { SetupGuide } from '@/components/mcp/setup-guide';
 import { connectionOwner, listConnections, relativeTime } from '@/lib/oauth/connections';
 import { getRequestSession } from '@/lib/db/session';
@@ -28,6 +28,7 @@ export default async function McpIntegrationPage() {
       <McpPageHeader />
       <div className="flex-1 overflow-y-auto">
         <div className="animate-page-in mx-auto w-full max-w-[880px] space-y-5 p-4 sm:p-6 lg:space-y-6 lg:p-8">
+          <ViewActivityLink />
           <SetupGuide endpoint={endpoint} />
           <ConnectedClients connections={connections} complete={result?.complete ?? false} />
         </div>

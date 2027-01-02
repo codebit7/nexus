@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { decideConsent } from '@/lib/oauth/consent';
 import { getMembership } from './membership';
 import { recordConsent } from '@/lib/oauth/grants';
+import { writeAudit } from '@/lib/security/audit-log';
 import { grantedScopes } from '@/lib/oauth/scopes';
 
 export async function decideAuthorizationAction(formData: FormData): Promise<void> {
@@ -28,5 +29,9 @@ export async function decideAuthorizationAction(formData: FormData): Promise<voi
     formData.get('decision'),
     Boolean(membership),
   );
+  if (formData.get('decision') === 'deny' && membership) {
+    await writeAudit({ orgId: membership.orgId, userId: user.id, action: 'consent.denied', outcome: 'success' });
+  }
   redirect(url);
+  
 }

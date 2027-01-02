@@ -19,7 +19,7 @@ Last updated: 30 December 2026, after #113.
 - Tests inject dependencies; they never touch a real database.
 
 ## Request path for /api/mcp
-`app/api/mcp/route.ts` → `lib/mcp/transport.ts` (methods, auth, 64 KiB limit, stateless) → `lib/mcp/context.ts` (identity, membership, token check) → `lib/mcp/server.ts` (registers tools per request, filtered by scope).
+`app/api/mcp/route.ts` → `lib/mcp/guard.ts` (rate limits, audit) → `lib/mcp/transport.ts` (methods, auth, 64 KiB limit, stateless) → `lib/mcp/context.ts` (identity, membership, token check) → `lib/mcp/server.ts` (registers tools per request, filtered by scope).
 
 - `McpContext`: `userId, email, memberId, orgId, userRole, clientId?, scopes?`.
 - `userId` equals `team_members.id`. One organisation per user. Roles: `admin`, `member`; owner flag `is_owner`.
@@ -61,8 +61,11 @@ Shared rules live in `lib/application/` (project progress, client search, task v
 ## Prompts (#115)
 `lib/mcp/prompts/index.ts`, data from `lib/application/workflows/project-data.ts`, guarded by `mcp:read`. See `docs/mcp/prompts.md`.
 
+## Audit and limits (#116)
+`lib/security/audit-log.ts`, `lib/security/rate-limit.ts`, table `mcp_audit_log`. A trigger on `mcp_grants` records connection changes. A new sensitive or writing tool must be added to `AUDITED_TOOLS` (and `WRITE_TOOLS`). See `docs/mcp/audit-and-limits.md`.
+
 ## Database
-Tables: organisations, team_members, projects, project_members, tasks, task_statuses, tags, task_tags, comments, files, clients, invoices, meeting_notes, integration_keys, rate_limit_counters, mcp_grants.
+Tables: organisations, team_members, projects, project_members, tasks, task_statuses, tags, task_tags, comments, files, clients, invoices, meeting_notes, integration_keys, rate_limit_counters, mcp_grants, mcp_audit_log.
 
 - Types: `lib/types.ts` may lag migrations. `mcp_grants` is not in it.
 - Every new table needs RLS, and if `authenticated` gets any policy, also the restrictive `deny_oauth_clients` policy (see migration 20261229000000).
@@ -78,7 +81,8 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 | #113 | Implemented, unit tested. Not yet run against a live Supabase project |
 | #114 | Implemented, unit tested. Not yet run with a live client |
 | #115 | Implemented, unit tested. Not yet run with a live client |
-| #116–#117 | Not started |
+| #116 | Implemented, unit tested. Not yet run against a live Supabase project |
+| #117 | Not started |
 
 ## Open risks
 - Supabase may let an OAuth client token call its own account endpoints (password, MFA): https://github.com/supabase/auth/issues/2877. Nexus cannot block this. Recheck before production.
@@ -88,7 +92,6 @@ Tables: organisations, team_members, projects, project_members, tasks, task_stat
 ## Next issues: what to upload besides this file
 | Issue | Files | Notes |
 |---|---|---|
-| #116 audit and limits | `lib/mcp/`, `lib/rate-limit.ts`, `supabase/migrations/` | Key limits by `clientId`, `userId`, `orgId`. |
 | #117 release | whole project | Review every acceptance criterion. |
 
 Always include `package.json` and the matching tests. Editing a file needs that file; this summary is not a substitute.
@@ -99,3 +102,5 @@ Always include `package.json` and the matching tests. Editing a file needs that 
 - Connections page: setup guide, permission switches, last use, redirect host (migration 20261231000000).
 - #114: project, task and team resources.
 - #115: four read-only prompts.
+- #116: audit log and shared rate limits.
+- Activity page at `settings/integrations/mcp/activity` (`lib/security/activity.ts`). Admins see the organisation, members only themselves. New audited actions need a label in `describeAction`.
